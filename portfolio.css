@@ -1,0 +1,472 @@
+/* =========================================================
+   Portfolio content styles — layered on top of style.css
+   and 98.css. Everything here is scoped to window content,
+   plus the custom Start button.
+   ========================================================= */
+
+/* ---------- start button ---------- */
+.start-button {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 0 8px 0 6px;
+	user-select: none;
+	cursor: pointer;
+	border-right: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.start-flag {
+	width: 16px;
+	height: 16px;
+	image-rendering: pixelated;
+}
+
+.start-word {
+	font-family: "Pixelated MS Sans Serif", Arial;
+	font-weight: bold;
+	font-size: 13px;
+	letter-spacing: 0.01em;
+}
+
+
+/* ---------- start menu (more items than the original) ---------- */
+.startmenu {
+	height: 336px;
+}
+
+.startmenucontent {
+	top: 6px;
+}
+
+.startmenuitem {
+	font-size: 1.18em;
+	padding-left: 8px;
+	padding-top: 6px;
+	padding-bottom: 6px;
+	width: 178px;
+}
+
+.startmenuitem p {
+	margin: 0;
+	line-height: 1.25;
+}
+
+/* no submenus in this build, so no submenu arrows */
+.startmenuitem p::after {
+	content: none;
+}
+
+.startmenuitem p::first-letter {
+	font-size: 1.35em;
+}
+
+/* side banner: a full-height navy strip with vertical text */
+.win98name {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 27px;
+	background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+	color: #fff;
+	font-family: "Pixelated MS Sans Serif", Arial;
+	font-weight: bold;
+	font-size: 13px;
+	letter-spacing: 0.08em;
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	transform-origin: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+/* ---------- generic window content ---------- */
+.window-body.pad {
+	box-sizing: border-box;
+	padding: 9px 10px;
+	overflow: auto;
+	font-size: 11px;
+}
+
+.window-body.scroll {
+	overflow-y: auto;
+}
+
+.window-body p {
+	line-height: 1.45;
+}
+
+.lede {
+	font-size: 12px;
+	margin: 0 0 8px;
+}
+
+.fine {
+	font-size: 10px;
+	color: #444;
+	margin: 8px 0 0;
+	font-style: italic;
+}
+
+.dim {
+	color: #555;
+}
+
+fieldset {
+	margin: 8px 0;
+}
+
+fieldset p {
+	margin: 0 0 6px;
+}
+
+fieldset ul {
+	margin: 0;
+	padding-left: 18px;
+}
+
+.tight li {
+	margin-bottom: 4px;
+	line-height: 1.4;
+}
+
+/* ---------- about ---------- */
+.pf {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	margin-bottom: 4px;
+}
+
+.pf-photo {
+	width: 116px;
+	border: 2px solid;
+	border-color: #868a8e #fff #fff #868a8e;
+	background: #fff;
+	image-rendering: auto;
+}
+
+.pf-id h1 {
+	font-size: 19px;
+	margin: 0 0 5px;
+	font-weight: bold;
+}
+
+.pf-role {
+	margin: 0 0 2px;
+	font-size: 11px;
+}
+
+.pf-actions {
+	display: flex;
+	gap: 6px;
+	margin-top: 10px;
+}
+
+.pf-actions a {
+	flex: 1;
+	text-decoration: none;
+}
+
+.pf-actions button {
+	width: 100%;
+}
+
+/* ---------- projects list ---------- */
+.list {
+	height: 188px;
+	overflow: auto;
+	background: #fff;
+	padding: 2px;
+	margin: 6px 0 8px;
+}
+
+table.filelist {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 11px;
+}
+
+table.filelist th {
+	text-align: left;
+	font-weight: normal;
+	padding: 2px 6px;
+	background: #c0c0c0;
+	border-bottom: 1px solid #808080;
+	position: sticky;
+	top: 0;
+}
+
+table.filelist td {
+	padding: 4px 6px;
+	white-space: nowrap;
+}
+
+.prow {
+	cursor: default;
+}
+
+.prow:hover td {
+	background: #e6e6e6;
+}
+
+.prow.sel td,
+.prow.sel td.dim {
+	background: #000080;
+	color: #fff;
+}
+
+.rowicon {
+	width: 16px;
+	height: 16px;
+	vertical-align: -4px;
+	margin-right: 6px;
+	image-rendering: pixelated;
+}
+
+.row-buttons {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.row-buttons button {
+	min-width: 76px;
+}
+
+/* ---------- project detail ---------- */
+.shot {
+	background: #000;
+	border: 2px solid;
+	border-color: #868a8e #fff #fff #868a8e;
+	margin: 0 0 8px;
+}
+
+.shot img {
+	display: block;
+	width: 100%;
+}
+
+.shot-cap {
+	display: block;
+	background: #000;
+	color: #b8b8b8;
+	font-family: "Lucida Console", Consolas, monospace;
+	font-size: 9px;
+	padding: 3px 5px;
+}
+
+.stack {
+	margin: 8px 0 0;
+}
+
+.chip {
+	display: inline-block;
+	padding: 1px 6px;
+	margin: 0 4px 4px 0;
+	background: #c0c0c0;
+	border: 1px solid;
+	border-color: #fff #808080 #808080 #fff;
+	font-size: 10px;
+}
+
+/* ---------- experience ---------- */
+.xp {
+	display: grid;
+	grid-template-columns: 104px 1fr;
+	gap: 10px;
+	padding: 9px 0;
+	border-bottom: 1px solid #a8a8a8;
+}
+
+.xp:last-child {
+	border-bottom: none;
+}
+
+.xp-when {
+	font-size: 10px;
+	font-weight: bold;
+	color: #000080;
+	line-height: 1.4;
+}
+
+.xp-what h2 {
+	font-size: 12.5px;
+	margin: 0 0 2px;
+}
+
+.xp-what p {
+	margin: 4px 0;
+}
+
+.xp-what ul {
+	margin: 4px 0;
+	padding-left: 16px;
+}
+
+.xp-what li {
+	margin-bottom: 3px;
+	line-height: 1.4;
+}
+
+/* photo inside the experience timeline */
+.xp-photo {
+	float: right;
+	width: 104px;
+	margin: 2px 0 8px 12px;
+	border: 2px solid;
+	border-color: #868a8e #fff #fff #868a8e;
+	background: #fff;
+}
+
+/* ---------- resume paper ---------- */
+.paper {
+	background: #fff;
+	border: 2px solid;
+	border-color: #868a8e #fff #fff #868a8e;
+	padding: 16px 18px;
+	color: #000;
+	font-family: "Times New Roman", Georgia, serif;
+	font-size: 11.5px;
+	line-height: 1.5;
+}
+
+.paper h1 {
+	font-size: 20px;
+	margin: 0 0 2px;
+	letter-spacing: 0.01em;
+}
+
+.paper h3 {
+	font-family: "Pixelated MS Sans Serif", Arial;
+	font-size: 10px;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	border-bottom: 1px solid #000;
+	margin: 12px 0 5px;
+	padding-bottom: 2px;
+}
+
+.paper p {
+	margin: 0 0 4px;
+	line-height: 1.45;
+}
+
+.paper ul {
+	margin: 0 0 4px;
+	padding-left: 16px;
+}
+
+.paper li {
+	margin-bottom: 2px;
+}
+
+.paper-sub {
+	font-size: 10.5px;
+	color: #222;
+}
+
+.job {
+	display: flex;
+	justify-content: space-between;
+	font-size: 10.5px;
+}
+
+.job-where {
+	font-weight: bold;
+}
+
+.job-title {
+	font-style: italic;
+	margin: 0 0 3px;
+}
+
+/* ---------- notepad ---------- */
+.notepad {
+	background: #fff;
+	border: 2px solid;
+	border-color: #868a8e #fff #fff #868a8e;
+	height: calc(100% - 2px);
+	overflow: auto;
+}
+
+.notepad pre {
+	min-width: 100%;
+	box-sizing: border-box;
+}
+
+.notepad pre {
+	margin: 0;
+	padding: 8px 10px;
+	font-family: "Lucida Console", Consolas, monospace;
+	font-size: 11px;
+	line-height: 1.7;
+	color: #000;
+	white-space: pre;
+}
+
+/* ---------- contact ---------- */
+.contact {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	margin-top: 8px;
+}
+
+.contact-links {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.contact-links a {
+	text-decoration: none;
+}
+
+.contact-links button {
+	width: 100%;
+	text-align: left;
+}
+
+.contact-qr {
+	text-align: center;
+}
+
+.contact-qr img {
+	width: 116px;
+	height: 116px;
+	background: #fff;
+	border: 1px solid #808080;
+}
+
+.contact-qr p {
+	margin: 3px 0 0;
+	font-size: 9.5px;
+}
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 560px) {
+	table.filelist th:nth-child(2),
+	table.filelist td:nth-child(2) {
+		display: none;
+	}
+}
+
+@media (max-width: 720px) {
+	.pf-photo {
+		width: 84px;
+	}
+
+	.xp {
+		grid-template-columns: 1fr;
+		gap: 2px;
+	}
+
+	.contact {
+		flex-direction: column;
+	}
+}
