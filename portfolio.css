@@ -51,11 +51,22 @@
 /* the upstream menu is sized for five entries; this one has eight, so the
    panel and its rotated title bar are scaled together, nothing else changes */
 .startmenu {
-	height: 520px;
+	height: 330px;
+	overflow: hidden; /* the rotated banner is a bounding box bigger than itself */
 }
 
+/* the rotated bar is width x 1.5 long; keep it just under the panel height so
+   the banner cannot poke out above the menu */
 .win98name {
-	width: 355px;
+	width: 210px;
+	bottom: 8px;
+}
+
+/* the upstream items are spaced for five entries; with eight they need to be
+   a little tighter or the panel turns into a wall */
+.startmenuitem p {
+	margin: 4px 0;
+	line-height: 1.2;
 }
 
 @media (max-height: 620px) {
