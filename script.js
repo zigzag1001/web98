@@ -764,36 +764,6 @@ function addIcon(icon) {
 
 // desktop icons live in portfolio.js
 
-// opts: title, width, height
-function simpleImage(src, opts = {}) {
-	if (!opts.title) {
-		opts.title = 'Image';
-	}
-	if (!opts.width) {
-		opts.width = 256;
-	}
-	if (!opts.height) {
-		opts.height = 240;
-	}
-	windowbody = document.createElement('div');
-	windowbody.className = 'window-body';
-
-	bodyimg = document.createElement('img');
-	bodyimg.className = 'imgviewer_img';
-	bodyimg.src = src;
-
-	windowbody.appendChild(bodyimg);
-
-	w = createWindow({
-		body: windowbody,
-		title: opts.title,
-		width: opts.width,
-		height: opts.height,
-	});
-
-	return w;
-}
-
 function doClock(clockdiv) {
     clockdiv.innerHTML = new Date().toLocaleTimeString();
     setInterval(() => {
@@ -802,22 +772,3 @@ function doClock(clockdiv) {
 }
 
 doClock(document.querySelector('.clock'));
-
-function dataDrivenWindows() {
-    // param -> b64 -> string -> json
-    const query = new URLSearchParams(window.location.search);
-    const b64str = query.get('d');
-    const jsonstr = atob(b64str);
-    const data = JSON.parse(jsonstr);
-
-    // {
-    // title: 'Default',
-    // width: 400,
-    // height: 300,
-    // max: false,
-    // canResize: true, 
-    // x: 0,
-    // y: 0,
-    // }
-    //
-}

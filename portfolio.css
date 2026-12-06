@@ -174,6 +174,24 @@ fieldset {
 	margin: 8px 0;
 }
 
+/* the UA draws the fieldset border straight through an enlarged legend, so the
+   label is lifted onto the edge and given the window colour to sit on */
+fieldset {
+	position: relative;
+	padding-top: 15px;
+}
+
+fieldset > legend {
+	position: absolute;
+	top: -7px;
+	left: 8px;
+	font-size: 11px;
+	line-height: 1.2;
+	padding: 0 4px;
+	background: #c0c0c0;
+	border: none;
+}
+
 fieldset p {
 	margin: 0 0 6px;
 }
@@ -236,46 +254,6 @@ fieldset ul {
 	width: auto;
 }
 
-/* forms inside easter egg windows */
-.row-inline {
-	display: flex;
-	gap: 6px;
-	align-items: center;
-	margin: 6px 0;
-}
-
-.row-inline.column {
-	flex-direction: column;
-	align-items: stretch;
-}
-
-.row-inline input,
-.row-inline textarea {
-	font-family: "Pixelated MS Sans Serif", Arial;
-	font-size: 12px;
-	padding: 3px 4px;
-}
-
-.row-inline input[type="number"] {
-	width: 90px;
-}
-
-.column-buttons {
-	flex-direction: column;
-	align-items: stretch;
-	gap: 5px;
-	margin: 10px 0;
-}
-
-.column-buttons button {
-	text-align: left;
-	padding: 7px 8px;
-}
-
-.list.short {
-	height: 116px;
-}
-
 /* ---------- projects list ---------- */
 .list {
 	height: 188px;
@@ -334,17 +312,6 @@ table.filelist td {
 	gap: 10px;
 }
 
-.row-buttons.column-buttons {
-	flex-direction: column;
-	align-items: stretch;
-	gap: 6px;
-	margin-top: 10px;
-}
-
-.row-buttons.column-buttons button {
-	text-align: left;
-	padding: 7px 8px;
-}
 
 .row-buttons button {
 	min-width: 76px;

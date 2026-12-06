@@ -30,12 +30,27 @@ The Start menu mirrors these, and every open window gets a taskbar button.
 dialog, same copy, same random-window behaviour. On top of those:
 
 - **Recycle Bin** (desktop): deleted projects, with a Restore and an Empty Bin button.
-- **Konami code** anywhere on the desktop: ↑ ↑ ↓ ↓ ← → ← → B A.
+
+## Deep links
+
+Every view has a URL. The hash is kept in sync as you open windows, and loading a link opens
+straight to that view (`#about` is the default).
+
+| Route | Opens |
+| --- | --- |
+| `#about` | About Me (default) |
+| `#projects` | Project list |
+| `#project/llm` · `#project/poggers` · `#project/pixelsort` · `#project/web98` · `#project/pixelwind` · `#project/vps` | one project detail |
+| `#experience` · `#resume` · `#skills` · `#contact` | those windows |
 
 ## Analytics
 
-Umami is loaded from the existing self-hosted instance. The shim in `<head>` keeps the desktop
-working when the script is blocked. Events, all with properties:
+Umami is loaded from the existing self-hosted instance. Nothing may define `window.umami`
+before it — the tracker only installs itself when the global is absent (`t.umami || (t.umami = …)`),
+so a stub in `<head>` silently swallows every event. `track()` in `portfolio.js` no-ops when the
+global is missing, which is enough for the blocked-script case.
+
+Events, all with properties:
 
 | Event | Properties |
 | --- | --- |

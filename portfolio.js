@@ -22,6 +22,7 @@ function track(event, data) {
 const PROJECTS = [
 	{
 		key: 'llm',
+		emoji: '🎙',
 		name: 'LLM-to-TTS',
 		icon: 'media_player_stream_sun4.png',
 		tagline: 'Local voice-to-voice conversation, about two seconds end to end.',
@@ -38,6 +39,7 @@ const PROJECTS = [
 	},
 	{
 		key: 'poggers',
+		emoji: '🎵',
 		name: 'PoggersBotV2',
 		icon: 'cd_audio_cd-0.png',
 		tagline: 'A Discord music bot with a real browser control surface.',
@@ -54,6 +56,7 @@ const PROJECTS = [
 	},
 	{
 		key: 'pixelsort',
+		emoji: '🖼',
 		name: 'pixel-sort-rs',
 		icon: 'defragment-0.png',
 		tagline: 'Pixel sorting in Rust, compiled to WebAssembly.',
@@ -70,6 +73,7 @@ const PROJECTS = [
 	},
 	{
 		key: 'web98',
+		emoji: '🖥',
 		name: 'web98',
 		icon: 'windows-0.png',
 		tagline: 'This site. A Windows 98 desktop in a browser tab.',
@@ -86,6 +90,7 @@ const PROJECTS = [
 	},
 	{
 		key: 'pixelwind',
+		emoji: '🎞',
 		name: 'pixelWind',
 		icon: 'camera_vid-0.png',
 		tagline: 'The same pixel-sort effect, for video, written in C.',
@@ -101,6 +106,7 @@ const PROJECTS = [
 	},
 	{
 		key: 'vps',
+		emoji: '🗄',
 		name: 'Self-hosted server',
 		icon: 'computer_explorer_cool-0.png',
 		tagline: 'RHEL on arm64, running real services since 2022.',
@@ -220,7 +226,7 @@ function aboutWindow() {
 		linkRow([{ label: 'GitHub', url: GH, from: 'about' }, { label: 'LinkedIn', url: LI, from: 'about' }, { label: 'Website', url: SITE, from: 'about' }]) +
 		'<p class="fine">Tip: double-click a desktop icon. Every window drags, resizes and minimizes.</p>';
 
-	return createWindow({ title: 'About Me', width: 560, height: 494, body: wbody(html, 'pad') });
+	return createWindow({ title: '👤 About Me', width: 560, height: 494, body: wbody(html, 'pad') });
 }
 
 /* ---------------- projects ---------------- */
@@ -246,7 +252,7 @@ function projectsWindow() {
 		'  <span class="fine">.. double-click a row</span>' +
 		'</div>';
 
-	var win = createWindow({ title: 'Projects', width: 620, height: 300, body: wbody(html, 'pad') });
+	var win = createWindow({ title: '📁 Projects', width: 620, height: 300, body: wbody(html, 'pad') });
 
 	var selected = PROJECTS[0].key;
 	function selectRow(key) {
@@ -281,7 +287,7 @@ function projectWindow(p) {
 		'<p class="fine">' + p.tagline + '</p>';
 
 	var h = p.image ? p.h : 250;
-	var win = createWindow({ title: p.name, width: p.w, height: h, body: wbody(html, 'pad') });
+	var win = createWindow({ title: p.emoji + ' ' + p.name, width: p.w, height: h, body: wbody(html, 'pad') });
 
 	// live demos open in their own window, the way the original profile rows did
 	var liveBtn = win.querySelector('.live-btn');
@@ -296,13 +302,14 @@ function openLiveDemo(url, name) {
 	openTagged('iframe:' + url, function () {
 		var w = Math.min(window.innerWidth - 80, 1044);
 		var h = Math.min(window.innerHeight - 140, 612);
-		return simpleIframe(url, { title: name + ' — live', width: w, height: h, max: false, canResize: true });
+		return simpleIframe(url, { title: '🌐 ' + name + ' — live', width: w, height: h, max: false, canResize: true });
 	}, 30, 10);
 }
 
 function openProject(key) {
 	var p = PROJECTS.filter(function (x) { return x.key === key; })[0];
 	if (!p) return;
+	setHash('project/' + p.key);
 	track('project-open', { project: p.key, name: p.name });
 	openTagged('project:' + p.key, function () { return projectWindow(p); }, 30, 20);
 }
@@ -353,7 +360,7 @@ function experienceWindow() {
 		'  </div>' +
 		'</div>';
 
-	return createWindow({ title: 'Experience', width: 620, height: 620, body: wbody(html, 'pad') });
+	return createWindow({ title: '💼 Experience', width: 620, height: 620, body: wbody(html, 'pad') });
 }
 
 /* ---------------- resume ---------------- */
@@ -389,7 +396,7 @@ function resumeWindow() {
 		'  <p><b>New Jersey Institute of Technology</b> — B.S. Computer Science, Dec 2022 – May 2027</p>' +
 		'</div>';
 
-	var win = createWindow({ title: 'Résumé', width: 620, height: 620, body: wbody(html, 'pad scroll') });
+	var win = createWindow({ title: '📄 Résumé', width: 620, height: 620, body: wbody(html, 'pad scroll') });
 	return win;
 }
 
@@ -414,7 +421,7 @@ function skillsWindow() {
 		'</pre>' +
 		'</div>';
 
-	return createWindow({ title: 'skills.txt - Notepad', width: 560, height: 384, body: wbody(html, 'pad fill') });
+	return createWindow({ title: '💾 skills.txt - Notepad', width: 560, height: 384, body: wbody(html, 'pad fill') });
 }
 
 /* ---------------- contact ---------------- */
@@ -435,7 +442,7 @@ function contactWindow() {
 		'</div>' +
 		'<p class="fine">Best reached through LinkedIn.</p>';
 
-	return createWindow({ title: 'Contact', width: 480, height: 262, body: wbody(html, 'pad') });
+	return createWindow({ title: '📇 Contact', width: 480, height: 262, body: wbody(html, 'pad') });
 }
 
 
@@ -520,7 +527,7 @@ function customWin() {
 		});
 		div.classList.add('customwin');
 		addWindow(div);
-		umami.track('customwin');
+		if (window.umami) umami.track('customwin');
 	}
 
 	var custom = createWindow({ body: windowbody, title: 'Create Custom Window' })
@@ -549,7 +556,7 @@ function recycleBinWindow() {
 		'<p id="bin-note" class="fine">Select an item.</p>' +
 		'<div class="row-buttons"><button id="bin-restore">Restore</button><button id="bin-empty">Empty Bin</button></div>';
 
-	var win = createWindow({ title: 'Recycle Bin', width: 460, height: 300, body: wbody(html, 'pad') });
+	var win = createWindow({ title: '🗑 Recycle Bin', width: 460, height: 300, body: wbody(html, 'pad') });
 	track('easter-egg', { egg: 'recycle-bin' });
 
 	var sel = 0;
@@ -575,43 +582,14 @@ function recycleBinWindow() {
 	return win;
 }
 
-/* konami code */
-var KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-var konamiIndex = 0;
-
-document.addEventListener('keydown', function (e) {
-	var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-	if (key === KONAMI[konamiIndex]) {
-		konamiIndex++;
-		if (konamiIndex === KONAMI.length) {
-			konamiIndex = 0;
-			showCheatWindow();
-		}
-	} else {
-		konamiIndex = (key === KONAMI[0]) ? 1 : 0;
-	}
-});
-
-function showCheatWindow() {
-	track('easter-egg', { egg: 'konami' });
-	var html = '' +
-		'<p class="lede">↑ ↑ ↓ ↓ ← → ← → B A</p>' +
-		'<p>Thirty lives added. Nobody is going to take them away from you.</p>' +
-		'<p class="fine">There is a second one hidden in here for people who read READMEs.</p>';
-	var win = createWindow({ title: 'Cheat Mode', width: 340, height: 168, body: wbody(html, 'pad') });
-	win.dataset.tag = 'cheat';
-	center(win, 40, 30);
-	win.classList.add('animate__bounce');
-}
-
 /* ---------------- launchers ---------------- */
 
-function startAbout() { openTagged('about', aboutWindow); }
-function startProjects() { openTagged('projects', projectsWindow, 24, 14); }
-function startExperience() { openTagged('experience', experienceWindow, 12, 6); }
-function startResume() { openTagged('resume', resumeWindow, 30, 18); }
-function startSkills() { openTagged('skills', skillsWindow, 40, 30); }
-function startContact() { openTagged('contact', contactWindow, -20, 10); }
+function startAbout() { setHash('about'); openTagged('about', aboutWindow); }
+function startProjects() { setHash('projects'); openTagged('projects', projectsWindow, 24, 14); }
+function startExperience() { setHash('experience'); openTagged('experience', experienceWindow, 12, 6); }
+function startResume() { setHash('resume'); openTagged('resume', resumeWindow, 30, 18); }
+function startSkills() { setHash('skills'); openTagged('skills', skillsWindow, 40, 30); }
+function startContact() { setHash('contact'); openTagged('contact', contactWindow, -20, 10); }
 function startLink(url) {
 	track('outbound', { url: url, from: 'start-menu' });
 	window.open(url, '_blank', 'noopener');
@@ -645,6 +623,54 @@ addIcon(createIcon('recycle_bin_empty_2k-0.png', 'Recycle Bin', function () { op
 	});
 })();
 
+/* ---------------- deep links ----------------
+   #about · #projects · #experience · #resume · #skills · #contact · #project/llm
+   The hash is kept in sync with whatever window was opened last, so any view
+   can be shared as a URL. */
+var ROUTES = {
+	about: startAbout,
+	projects: startProjects,
+	experience: startExperience,
+	resume: startResume,
+	skills: startSkills,
+	contact: startContact
+};
+
+function currentRoute() {
+	return decodeURIComponent(location.hash.replace(/^#\/?/, '')).toLowerCase();
+}
+
+function setHash(route) {
+	var target = '#' + route;
+	if (location.hash !== target) {
+		history.replaceState(null, '', target);
+	}
+}
+
+function openRoute(route) {
+	if (!route) return false;
+
+	if (route.indexOf('project/') === 0) {
+		var key = route.slice('project/'.length);
+		var exists = PROJECTS.some(function (p) { return p.key === key; });
+		if (exists) { openProject(key); return true; }
+		return false;
+	}
+
+	if (ROUTES[route]) {
+		ROUTES[route]();
+		return true;
+	}
+	return false;
+}
+
+window.addEventListener('hashchange', function () {
+	var route = currentRoute();
+	if (!openRoute(route)) {
+		startAbout();
+	}
+});
+
 /* ---------------- startup ---------------- */
 
 window.addEventListener('load', function () {
@@ -653,8 +679,11 @@ window.addEventListener('load', function () {
 	// ?blank keeps the desktop empty (handy for screenshots / embedding)
 	if (query.has('blank')) return;
 
-	// open About slightly after the shell renders so the animation is visible
+	// a link like #projects or #project/llm opens straight to that view;
+	// no hash means the About window, slightly delayed so the animation shows
 	setTimeout(function () {
-		startAbout();
+		if (!openRoute(currentRoute())) {
+			startAbout();
+		}
 	}, 250);
 });
