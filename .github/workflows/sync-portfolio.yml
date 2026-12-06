@@ -1,0 +1,40 @@
+name: Sync portfolio branch to web98-portfolio
+
+# GitHub Pages serves exactly one site per repository, so the portfolio build
+# lives in its own repo (zigzag1001/web98-portfolio, branch main, Pages enabled).
+# Every push to `portfolio` here is mirrored there.
+
+on:
+  push:
+    branches: [portfolio]
+  workflow_dispatch:
+
+concurrency:
+  group: portfolio-sync
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: portfolio
+          fetch-depth: 0
+
+      - name: Configure SSH deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.MIRROR_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t rsa,ecdsa,ed25519 github.com >> ~/.ssh/known_hosts
+
+      - name: Mirror to web98-portfolio
+        run: |
+          git push --force git@github.com:zigzag1001/web98-portfolio.git HEAD:main
+          echo "Synced $(git rev-parse --short HEAD) -> https://zigzag1001.github.io/web98-portfolio/"
