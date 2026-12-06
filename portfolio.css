@@ -144,6 +144,56 @@ button,
 	-webkit-user-select: none;
 }
 
+/* ---------- dragging an icon to the Recycle Bin ---------- */
+.icon.bin-hot {
+	background: rgba(0, 0, 128, .22);
+	outline: 2px dotted #fff;
+	outline-offset: -2px;
+}
+
+.icon.bin-hot p {
+	color: #000;
+}
+
+.icon.bin-hot img {
+	filter: drop-shadow(0 0 4px #fff);
+}
+
+/* the deleted icon shrinks into the bin while its element is detached */
+.icon.bin-bound {
+	pointer-events: none;
+	transform: scale(.2);
+	opacity: 0;
+	transition: transform .24s ease-in, opacity .2s ease-in;
+}
+
+@keyframes bin-gulp {
+	0%, 100% { transform: scale(1); }
+	35% { transform: scale(.84); }
+	70% { transform: scale(1.06); }
+}
+
+.icon.bin-gulp img {
+	animation: bin-gulp .42s ease;
+}
+
+.bin-thumb {
+	width: 16px;
+	height: 16px;
+	image-rendering: pixelated;
+	vertical-align: -4px;
+	margin-right: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.icon.bin-bound {
+		transition: none;
+	}
+	.icon.bin-gulp img {
+		animation: none;
+	}
+}
+
 /* ---------- generic window content ---------- */
 
 /* The base stylesheet gives .window-body height:100% of the window, which

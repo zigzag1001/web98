@@ -542,53 +542,230 @@ var DELETED = [
 	{ name: 'id_rsa', note: 'This is my private key, no lookey pls' }
 ];
 
-function recycleBinWindow() {
-	var rows = DELETED.map(function (d, i) {
-		return '<tr data-i="' + i + '" class="prow"><td>' + d.name + '</td></tr>';
-	}).join('');
+/* the five fake files above, plus one entry per desktop icon the visitor
+   drags onto the bin. A deleted icon keeps its detached element, so Restore
+   puts the exact same icon (and its click handler) back on the desktop. */
+var BIN = DELETED.map(function (d, i) {
+	return { id: 'file-' + i, kind: 'file', name: d.name, note: d.note };
+});
+var binSeq = 0;
 
+function binEscape(text) {
+	return String(text).replace(/[&<>"]/g, function (ch) {
+		return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
+	});
+}
+
+function binIconCount() {
+	return BIN.filter(function (item) { return item.kind === 'icon'; }).length;
+}
+
+function updateBinIcon() {
+	var bin = document.querySelector('.icon[data-bin="recycle"]');
+	if (!bin) return;
+	var count = binIconCount();
+	var img = bin.querySelector('img');
+	var src = 'img/icon/recycle_bin_' + (count ? 'full' : 'empty') + '_2k-0.png';
+	if (img.getAttribute('src') !== src) img.src = src;
+	bin.title = count ? 'Recycle Bin (' + count + ' deleted shortcut' + (count === 1 ? '' : 's') + ')' : 'Recycle Bin';
+}
+
+function iconSlotFree(left, top, icon) {
+	var w = icon.offsetWidth;
+	var h = icon.offsetHeight;
+	var free = true;
+	document.querySelectorAll('.desktop > .icon').forEach(function (other) {
+		if (other === icon) return;
+		var x = parseInt(other.style.left, 10) || 0;
+		var y = parseInt(other.style.top, 10) || 0;
+		if (left < x + other.offsetWidth && left + w > x &&
+			top < y + other.offsetHeight && top + h > y) {
+			free = false;
+		}
+	});
+	return free;
+}
+
+/* put a restored icon back where it was; if another icon took the spot while
+   it was away, use the first free 90px cell instead */
+function placeRestoredIcon(icon, left, top) {
+	var x = parseInt(left, 10);
+	var y = parseInt(top, 10);
+	if (isNaN(x)) x = 3;
+	if (isNaN(y)) y = 0;
+	icon.style.left = x + 'px';
+	icon.style.top = y + 'px';
+	document.querySelector('.desktop').appendChild(icon);
+	if (iconSlotFree(x, y, icon)) return;
+
+	var stepX = 90;
+	var stepY = icon.offsetHeight + 16;
+	var maxY = window.innerHeight - document.querySelector('.taskbar').offsetHeight - icon.offsetHeight - 16;
+	for (var col = 0; col < 24; col++) {
+		for (var row = 0; row <= maxY; row += stepY) {
+			var nx = 3 + col * stepX;
+			if (iconSlotFree(nx, row, icon)) {
+				icon.style.left = nx + 'px';
+				icon.style.top = row + 'px';
+				return;
+			}
+		}
+	}
+}
+
+function sendIconToBin(icon, homeLeft, homeTop) {
+	if (!icon || icon.dataset.bin) return;
+	var label = icon.querySelector('p');
+	var name = label ? label.textContent : 'Desktop icon';
+	var entry = {
+		id: 'icon-' + (++binSeq),
+		kind: 'icon',
+		name: name,
+		note: 'A desktop shortcut. Restore puts it back.',
+		el: icon,
+		left: homeLeft != null ? homeLeft : icon.style.left,
+		top: homeTop != null ? homeTop : icon.style.top,
+		timer: 0
+	};
+	BIN.push(entry);
+	track('easter-egg-run', { egg: 'recycle-bin-delete', item: name });
+
+	icon.style.pointerEvents = 'none';
+	icon.classList.remove('bin-hot');
+	icon.classList.add('bin-bound');
+	var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	entry.timer = setTimeout(function () {
+		if (icon.parentNode) icon.remove();
+		entry.timer = 0;
+	}, calm ? 0 : 240);
+
+	var bin = document.querySelector('.icon[data-bin="recycle"]');
+	if (bin) {
+		bin.classList.add('bin-gulp');
+		setTimeout(function () { bin.classList.remove('bin-gulp'); }, 450);
+	}
+	updateBinIcon();
+	refreshBinWindow(entry.id);
+}
+
+function restoreDeletedIcon(entry) {
+	if (entry.timer) {
+		clearTimeout(entry.timer);
+		entry.timer = 0;
+	}
+	entry.el.classList.remove('bin-bound', 'bin-hot');
+	entry.el.style.pointerEvents = '';
+	placeRestoredIcon(entry.el, entry.left, entry.top);
+	entry.el.classList.add('animate__animated', 'animate__bounceIn');
+	setTimeout(function () {
+		entry.el.classList.remove('animate__animated', 'animate__bounceIn');
+	}, 1000);
+}
+
+function refreshBinWindow(selectId) {
+	var win = document.querySelector('.window[data-tag="recycle"]');
+	if (win && typeof win._refreshBin === 'function') {
+		win._refreshBin(selectId);
+	}
+}
+
+function recycleBinWindow() {
 	var html = '' +
-		'<p class="lede">Things that you shant see. muehehehe</p>' +
-		'<div class="sunken-panel list short"><table class="filelist"><tbody>' + rows + '</tbody></table></div>' +
+		'<p class="lede">Things that you shant see. Drag a desktop icon onto the bin. muehehehe</p>' +
+		'<div class="sunken-panel list short"><table class="filelist"><tbody></tbody></table></div>' +
 		'<p id="bin-note" class="fine">Select an item.</p>' +
 		'<div class="row-buttons"><button id="bin-restore">Restore</button><button id="bin-empty">Empty Bin</button></div>';
 
 	var win = createWindow({ title: '🗑 Recycle Bin', width: 460, height: 302, body: wbody(html, 'pad') });
 	track('easter-egg', { egg: 'recycle-bin' });
 
-	var sel = 0;
-	function paint() {
-		win.querySelectorAll('.prow').forEach(function (tr, i) { tr.classList.toggle('sel', i === sel); });
-		win.querySelector('#bin-note').textContent = DELETED[sel].note;
-	}
+	var list = win.querySelector('table.filelist tbody');
+	var note = win.querySelector('#bin-note');
+	var restoreBtn = win.querySelector('#bin-restore');
+	var emptyBtn = win.querySelector('#bin-empty');
+	var selId = BIN.length ? BIN[BIN.length - 1].id : null;
 	var emptying = false;
-	win.querySelectorAll('.prow').forEach(function (tr) {
-		tr.addEventListener('click', function () {
-			if (emptying) return;
-			sel = +tr.dataset.i;
-			paint();
+	var gen = 0;
+
+	function entryById(id) {
+		for (var i = 0; i < BIN.length; i++) {
+			if (BIN[i].id === id) return BIN[i];
+		}
+		return null;
+	}
+	function selectedEntry() { return entryById(selId); }
+
+	function paint() {
+		win.querySelectorAll('.prow').forEach(function (tr) {
+			tr.classList.toggle('sel', tr.dataset.id === selId);
 		});
-	});
-	win.querySelector('#bin-restore').onclick = function () {
-		if (emptying) return;
-		track('easter-egg-run', { egg: 'recycle-bin-restore', item: DELETED[sel].name });
-        // select random project
-        openProject(PROJECTS[Math.floor(Math.random() * PROJECTS.length)].key);
+		var entry = selectedEntry();
+		if (entry) note.textContent = entry.note;
+		else note.textContent = 'The bin is empty. It feels lighter in here.';
+		restoreBtn.disabled = emptying || !entry;
+		emptyBtn.disabled = emptying || !BIN.length;
+	}
+
+	function render(selectId) {
+		++gen;
+		if (selectId) selId = selectId;
+		if (!entryById(selId)) selId = BIN.length ? BIN[BIN.length - 1].id : null;
+
+		list.innerHTML = BIN.map(function (item) {
+			var thumb = '';
+			if (item.kind === 'icon') {
+				var img = item.el.querySelector('img');
+				thumb = '<img class="bin-thumb" src="' + img.getAttribute('src') + '" alt="">';
+			}
+			return '<tr data-id="' + item.id + '" class="prow"><td>' + thumb + binEscape(item.name) + '</td></tr>';
+		}).join('');
+
+		win.querySelectorAll('.prow').forEach(function (tr) {
+			tr.addEventListener('click', function () {
+				if (emptying) return;
+				selId = tr.dataset.id;
+				paint();
+			});
+		});
+		paint();
+	}
+
+	win._refreshBin = function (selectId) {
+		// a drop while the bin is being emptied cancels the exit and rebuilds
+		emptying = false;
+		render(selectId);
 	};
-	win.querySelector('#bin-empty').onclick = function () {
+
+	restoreBtn.onclick = function () {
 		if (emptying) return;
+		var entry = selectedEntry();
+		if (!entry) return;
+		track('easter-egg-run', { egg: 'recycle-bin-restore', item: entry.name });
+		if (entry.kind === 'icon') {
+			restoreDeletedIcon(entry);
+			BIN.splice(BIN.indexOf(entry), 1);
+			updateBinIcon();
+			render();
+			note.textContent = 'Restored ' + entry.name + ' to the desktop.';
+		} else {
+			// these files never existed; the joke stays
+			openProject(PROJECTS[Math.floor(Math.random() * PROJECTS.length)].key);
+		}
+	};
+
+	emptyBtn.onclick = function () {
+		if (emptying || !BIN.length) return;
 		emptying = true;
 		track('easter-egg-run', { egg: 'recycle-bin-empty' });
 
-		var note = win.querySelector('#bin-note');
-		var emptyBtn = win.querySelector('#bin-empty');
-		var restoreBtn = win.querySelector('#bin-restore');
+		var myGen = gen;
 		var rows = Array.prototype.slice.call(win.querySelectorAll('.prow'));
-		// three exits, one per row at random, so no two emptyings look alike
 		var BIN_EXITS = ['bounceOut', 'bounceOutLeft', 'bounceOutRight'];
 		var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		var left = rows.length;
 
+		BIN.length = 0;
+		updateBinIcon();
 		emptyBtn.disabled = true;
 		restoreBtn.disabled = true;
 		note.textContent = 'Deleting...';
@@ -598,6 +775,7 @@ function recycleBinWindow() {
 			// bar, this reads as things being thrown away
 			var wait = calm ? 0 : i * 70 + Math.random() * 260;
 			setTimeout(function () {
+				if (gen !== myGen) return;
 				tr.style.pointerEvents = 'none';
 				tr.classList.add('animate__animated', 'animate__' +
 					BIN_EXITS[Math.floor(Math.random() * BIN_EXITS.length)]);
@@ -609,11 +787,11 @@ function recycleBinWindow() {
 					tr.classList.add('bin-collapse');
 					setTimeout(function () {
 						tr.remove();
-						if (--left === 0) {
-							note.textContent = 'The bin is empty. It feels lighter in here.';
-							restoreBtn.disabled = false;
+						if (--left === 0 && gen === myGen) {
+							emptying = false;
+							paint();
 						}
-					}, 170);
+					}, calm ? 0 : 170);
 				}
 				// a row inside a minimized window never fires animationend
 				tr.addEventListener('animationend', finish, { once: true });
@@ -621,7 +799,8 @@ function recycleBinWindow() {
 			}, wait);
 		});
 	};
-	paint();
+
+	render();
 	return win;
 }
 
@@ -689,7 +868,14 @@ addIcon(createIcon('briefcase-0.png', 'Experience', startExperience));
 addIcon(createIcon('notepad_file-0.png', 'Résumé', startResume));
 addIcon(createIcon('address_book-0.png', 'Contact', startContact));
 addIcon(createIcon('entire_network_globe-0.png', 'GitHub', function () { startLink(GH); }));
-addIcon(createIcon('recycle_bin_empty_2k-0.png', 'Recycle Bin', function () { openTagged('recycle', recycleBinWindow); }));
+var recycleIcon = createIcon('recycle_bin_empty_2k-0.png', 'Recycle Bin', function () { openTagged('recycle', recycleBinWindow); });
+recycleIcon.dataset.bin = 'recycle';
+addIcon(recycleIcon);
+
+/* the engine reports any icon dropped on a bin; this file owns the meaning */
+document.addEventListener('desktop-icon-dropped-on-bin', function (e) {
+	if (e.detail && e.detail.icon) sendIconToBin(e.detail.icon, e.detail.left, e.detail.top);
+});
 
 /* ---------------- touch: single tap opens an icon ---------------- */
 (function () {

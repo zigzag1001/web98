@@ -415,12 +415,31 @@ function closeAll() {
 
 // MOVEABLE WINDOWS
 
-const allowedDragClasses = ['title-bar', 'title-bar-text', 'icon', 'iconimg'];
+const allowedDragClasses = ['title-bar', 'title-bar-text', 'icon', 'iconimg', 'icontext'];
+
+// the desktop icon currently under the cursor during an icon drag, ignoring
+// the icon being dragged (so the bin cannot be dropped into itself)
+function binDropTargetAt(x, y, exclude) {
+	var bins = document.querySelectorAll('.icon[data-bin]');
+	for (var i = 0; i < bins.length; i++) {
+		var bin = bins[i];
+		if (bin === exclude) continue;
+		var r = bin.getBoundingClientRect();
+		if (x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4) {
+			return bin;
+		}
+	}
+	return null;
+}
 
 function handleDragging(item) {
 	let offsetX, offsetY, isDragging = false;
 	var isIcon = false;
 	var iconUpdate = true;
+	var dragMoved = false;
+	var pressX = 0, pressY = 0;
+	var homeLeft = '', homeTop = '';
+
 	if (item.classList.contains('icon')) {
 		isIcon = true;
 		var lastX, lastY;
@@ -437,6 +456,11 @@ function handleDragging(item) {
 			offsetX = e.clientX + marginLeft - item.getBoundingClientRect().left;
 			offsetY = e.clientY + marginTop - item.getBoundingClientRect().top;
 			isDragging = true;
+			dragMoved = false;
+			pressX = e.clientX;
+			pressY = e.clientY;
+			homeLeft = item.style.left;
+			homeTop = item.style.top;
 			// disable iframe pointer events
 			document.querySelectorAll('iframe').forEach((iframe) => {
 				iframe.style.pointerEvents = 'none';
@@ -445,17 +469,42 @@ function handleDragging(item) {
 	});
 	document.addEventListener('mousemove', (e) => {
 		if (isDragging) {
+			if (Math.abs(e.clientX - pressX) > 3 || Math.abs(e.clientY - pressY) > 3) {
+				dragMoved = true;
+			}
 			item.style.left = e.clientX - offsetX + 'px';
 			item.style.top = e.clientY - offsetY + 'px';
 			iconUpdate = true;
+			if (isIcon && dragMoved) {
+				var hot = binDropTargetAt(e.clientX, e.clientY, item);
+				document.querySelectorAll('.icon[data-bin]').forEach((bin) => {
+					bin.classList.toggle('bin-hot', bin === hot);
+				});
+			}
 		}
 	});
-	document.addEventListener('mouseup', () => {
+	document.addEventListener('mouseup', (e) => {
+		var wasMoved = dragMoved;
 		isDragging = false;
+		dragMoved = false;
+		document.querySelectorAll('.icon[data-bin].bin-hot').forEach((bin) => {
+			bin.classList.remove('bin-hot');
+		});
 		// re-enable iframe pointer events
 		document.querySelectorAll('iframe').forEach((iframe) => {
 			iframe.style.pointerEvents = '';
 		});
+		// an icon dragged onto the bin is deleted, not snapped back
+		if (isIcon && wasMoved) {
+			var bin = binDropTargetAt(e.clientX, e.clientY, item);
+			if (bin) {
+				iconUpdate = false;
+				document.dispatchEvent(new CustomEvent('desktop-icon-dropped-on-bin', {
+					detail: { icon: item, bin: bin, left: homeLeft, top: homeTop }
+				}));
+				return;
+			}
+		}
 		// snap icon to grid
 		if (isIcon && iconUpdate) {
 			const grid = 90;
@@ -734,6 +783,7 @@ function createIcon(iconPth, title, onclick) {
 	iconimg.className = 'iconimg';
 	iconimg.setAttribute('draggable', false);
 	var icontext = document.createElement('p');
+	icontext.className = 'icontext';
 	icontext.textContent = title;
 	icon.appendChild(iconimg);
 	icon.appendChild(icontext);

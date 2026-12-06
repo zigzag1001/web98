@@ -15,7 +15,7 @@ A personal portfolio built on top of [web98](https://github.com/zigzag1001/web98
 | Résumé | Paper window | the resume as a document |
 | Contact | Contact card | GitHub, LinkedIn, website, QR code |
 | GitHub | github.com/zigzag1001 | — |
-| Recycle Bin | Bin window | deleted projects, with an Empty Bin button |
+| Recycle Bin | Bin window | deleted projects plus any desktop icon you drag onto it; Restore and Empty Bin |
 
 The Start menu keeps the upstream layout — New Window, Random Windows, Close All, then the
 portfolio entries — with the original rotated "Windows98" banner.
