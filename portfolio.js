@@ -25,13 +25,13 @@ const PROJECTS = [
 		emoji: '🎙',
 		name: 'LLM-to-TTS',
 		icon: 'media_player_stream_sun4.png',
-		tagline: 'Local voice-to-voice conversation, about two seconds end to end.',
+		tagline: 'Local voice-to-voice conversation with an LLM.',
 		stack: ['Python', 'llama.cpp', 'Whisper', 'Coqui TTS', 'CUDA'],
-		year: '2022–2024',
+		year: '2024–2025',
 		image: 'img/projects/llm.jpg',
 		caption: 'Model load times and a live Discord voice session',
-		blurb: 'Speak into a Discord voice channel, hear a local model answer back in its own voice. Whisper transcribes, llama.cpp generates, Coqui speaks — no cloud, no API keys, no audio leaving the machine.',
-		hard: 'Latency was the entire problem. Chaining the stages naively gave about nine seconds of silence. Splitting capture, transcription, generation and synthesis into separate async stages — and starting playback on the first generated sentence — brought it under two.',
+		blurb: 'Speak into a Discord voice channel, Whisper transcribes, llama.cpp generates, Coqui speaks. Zero cloud or api keys, all local to the machine.',
+		hard: 'Latency was a big issue. Doing the most basic naive solution gave about nine seconds of silence. Splitting capture, transcription, generation and TTS into separate async stages, playback streaming on the first generated words got it under two.',
 		source: 'https://github.com/zigzag1001/LLM-to-TTS',
 		live: null,
 		w: 600,
@@ -42,13 +42,13 @@ const PROJECTS = [
 		emoji: '🎵',
 		name: 'PoggersBotV2',
 		icon: 'cd_audio_cd-0.png',
-		tagline: 'A Discord music bot with a real browser control surface.',
+		tagline: 'A Discord music bot with a WebUI.',
 		stack: ['Flask', 'SQLite', 'Discord.py', 'yt-dlp', 'Docker'],
-		year: '2020–2024',
+		year: '2020–2025',
 		image: 'img/projects/poggers.jpg',
-		caption: 'The web queue: drag to sort, skip, shuffle, loop',
-		blurb: 'Search YouTube and SoundCloud, queue playlists, control playback from a browser. Multi-server, multi-user, self-hosted on my own hardware and running for four years.',
-		hard: 'It started as a single script and grew a Flask API, a SQLite layer, an async audio pipeline, a web control surface and a Docker Compose deployment. Caching cut perceived load times by roughly 70%.',
+		caption: 'The WebUI: drag to sort, skip, shuffle, loop',
+		blurb: 'Search YouTube, queue playlists and urls from different services, control playback from a browser. Multi-server, multi-user, self-hosted on my own hardware and running for four years.',
+		hard: 'Started as a simple script for a joke and grew a Flask API, SQLite, an async audio pipeline, a web control interface and a Docker Compose deployment. Custom caching cut perceived load times by like 70%.',
 		source: 'https://github.com/zigzag1001/poggersbotv2',
 		live: null,
 		w: 600,
@@ -59,13 +59,13 @@ const PROJECTS = [
 		emoji: '🖼',
 		name: 'pixel-sort-rs',
 		icon: 'defragment-0.png',
-		tagline: 'Pixel sorting in Rust, compiled to WebAssembly.',
+		tagline: 'Pixel sorting in Rust, available via WebAssembly.',
 		stack: ['Rust', 'wasm-pack', 'JavaScript'],
-		year: '2023',
+		year: '2025',
 		image: 'img/projects/pixel-sort.jpg',
-		caption: 'Threshold histogram, 0–360° angle dial, client-side',
-		blurb: 'An image processor that runs at near-native speed in the browser. Any sorting angle from 0 to 360 degrees, a live luminance histogram, and images that never leave your machine.',
-		hard: 'The work was at the WASM boundary: moving pixel buffers across it without copying them twice, and keeping the filters interactive while the sort runs.',
+		caption: 'Threshold histogram, 0–360 angle dial, fully client-side',
+		blurb: 'A fun image processor that runs in the browser. Any sorting angle from 0 to 360 degrees, a live histogram, multiple sorting parameters, and images that never leave your pc.',
+		hard: 'The WASM-JS boundary: moving pixel buffers across, understanding function calls, handling files fully on frontend.',
 		source: 'https://github.com/zigzag1001/pixel-sort-rs',
 		live: 'https://zigzag1001.github.io/pixel-sort-rs/',
 		w: 600,
@@ -76,13 +76,13 @@ const PROJECTS = [
 		emoji: '🖥',
 		name: 'web98',
 		icon: 'windows-0.png',
-		tagline: 'This site. A Windows 98 desktop in a browser tab.',
+		tagline: 'A Windows 98 desktop as a website.',
 		stack: ['JavaScript', 'CSS', '98.css'],
 		year: '2024–',
 		image: 'img/projects/web98.jpg',
 		caption: 'Window manager, taskbar, draggable windows',
-		blurb: 'A desktop environment rebuilt in the browser: window manager, taskbar, drag and focus, resizable windows, and small apps running client-side. You are looking at it.',
-		hard: 'The joke is the exercise. Rebuilding a 1998 window manager forces you through focus, stacking order, pointer capture, drag maths and per-window state — the problems a modern UI framework hides from you.',
+		blurb: 'A desktop environment made in the browser: window manager, taskbar, drag and focus, resizable windows, and small apps running client-side. You are on it right now :).',
+		hard: 'Purely a HTML/JS/CSS challenge that started with finding this css library and playing with window generation. It grew into something much more interesting and interactive.',
 		source: 'https://github.com/zigzag1001/web98',
 		live: 'https://zigzag1001.github.io/',
 		w: 600,
@@ -93,16 +93,16 @@ const PROJECTS = [
 		emoji: '🎞',
 		name: 'pixelWind',
 		icon: 'camera_vid-0.png',
-		tagline: 'The same pixel-sort effect, for video, written in C.',
+		tagline: 'A slightly different pixel-sort effect, and written in C.',
 		stack: ['C', 'WebAssembly'],
 		year: '2023',
-		image: null,
-		blurb: 'A tool for applying pixel-sorting-style effects to images and video. Doing the same idea twice in two languages was the point: the Rust version taught me the WASM boundary, the C version taught me how much of the cost is memory layout.',
-		hard: 'Frame buffers, stride arithmetic and a lot of copying.',
+		image: 'img/projects/pixelwind.webp',
+		blurb: 'A tool for applying pixel-sorting-style effects to images. This one can also animate the effect. Kinda looks like wind blowing across the pixels.',
+		hard: 'C memory management, memory leaks, understanding how to compile C to WebAssembly and call it from JS, and then getting the image data back out of WASM.',
 		source: 'https://github.com/zigzag1001/pixelWind/tree/wasm',
 		live: 'https://zigzag1001.github.io/pixelWind/',
 		w: 520,
-		h: 250
+		h: 480
 	},
 	{
 		key: 'vps',
@@ -113,13 +113,13 @@ const PROJECTS = [
 		stack: ['RHEL', 'Docker', 'Nginx', 'Fail2Ban', 'systemd'],
 		year: '2022–',
 		image: 'img/projects/nokia-racks.jpg',
-		caption: 'Where the habit came from: gear I got to touch at Nokia',
-		blurb: 'A hardened VPS hosting my site, a Pi-hole and media tooling. Key-only SSH, Fail2Ban, an Nginx reverse proxy on non-standard ports, TLS, and Docker services I actually maintain.',
-		hard: 'RHEL on arm64 means half the tutorials do not apply and most prebuilt binaries do not exist. Every service was built from source or rebuilt for the architecture. It has been broken and rebuilt more than once — that is the point.',
+		caption: 'This is gear at Nokia, but illustrates this topic well',
+		blurb: 'A hardened VPS hosting the music bot, many personal services, a Pi-hole and storage. Always updated, key-only SSH, Fail2Ban, Nginx reverse proxy, TLS, and Docker services.',
+		hard: 'Oracle linux (kinda RHEL) on arm64 means many tutorials do not apply and lots of prebuilt binaries do not exist. Many services were built from source or rebuilt for the architecture. It has been broken and rebuilt more than once, for fun (and i guess learning).',
 		source: null,
 		live: null,
 		w: 560,
-		h: 570
+		h: 571
 	}
 ];
 
@@ -182,12 +182,10 @@ function openTagged(tag, build, dx, dy) {
 	if (existing) {
 		if (existing.style.display === 'none') minimizeWindow(existing);
 		existing.style.zIndex = maxz++;
-		track('window-focus', { window: tag });
 		return existing;
 	}
 	var win = build();
 	win.dataset.tag = tag;
-	track('window-open', { window: tag });
 	center(win, dx, dy);
 	return win;
 }
@@ -212,21 +210,20 @@ function aboutWindow() {
 		'    <p class="pf-role">Newark, New Jersey</p>' +
 		'  </div>' +
 		'</div>' +
-		'<fieldset><legend>What I do</legend>' +
-		'  <p class="lede">I build tools that make messy systems legible — log parsers, Linux infrastructure, and local AI pipelines that have to run on real hardware.</p>' +
-		'  <p>Nine months at Nokia turning optical transport logs into records, which cut a root-cause workflow by 60%. Four years running a hardened RHEL / arm64 server. A voice-to-voice LLM pipeline with about two seconds of latency.</p>' +
+		'<fieldset><legend>What I do be doin</legend>' +
+		'  <p class="lede">I build tools that make messy systems better to use, so like log parsers, Linux infrastructure, and local AI pipelines that have to run on real hardware.</p>' +
+		'  <p>Nine months at Nokia turning optical parsing logs into readable records, which cut a root-cause workflow by around 60%. Four years running an exposed public hardened arm64 server. A voice-to-voice LLM pipeline with about two seconds of latency. And many more...</p>' +
 		'</fieldset>' +
-		'<fieldset><legend>What I&rsquo;m good at</legend>' +
+		'<fieldset><legend>What I&rsquo;m perhaps good at</legend>' +
 		'  <ul class="tight">' +
-		'    <li><b>Making machine output legible</b> — regex extractors, schema mapping, the malformed cases nobody documents</li>' +
-		'    <li><b>Keeping Linux running</b> — hardening, deploys, and the debugging that starts at 2am</li>' +
-		'    <li><b>Making local models usable</b> — latency budgets, async plumbing, packaging for the box it has to run on</li>' +
+		'    <li><b>Making machine output legible</b> - regex extractors, custom tooling, fixing the malformed cases nobody documents</li>' +
+		'    <li><b>Keeping Linux running</b> - hardening, deploys, and debugging at 2am</li>' +
+		'    <li><b>Making local models usable</b> - latency, async plumbing, hardware limits</li>' +
 		'  </ul>' +
 		'</fieldset>' +
-		linkRow([{ label: 'GitHub', url: GH, from: 'about' }, { label: 'LinkedIn', url: LI, from: 'about' }, { label: 'Website', url: SITE, from: 'about' }]) +
-		'<p class="fine">Tip: double-click a desktop icon. Every window drags, resizes and minimizes.</p>';
+		linkRow([{ label: 'GitHub', url: GH, from: 'about' }, { label: 'LinkedIn', url: LI, from: 'about' }, { label: 'Website', url: SITE, from: 'about' }]);
 
-	return createWindow({ title: '👤 About Me', width: 560, height: 494, body: wbody(html, 'pad') });
+	return createWindow({ title: '👤 About Me', width: 560, height: 445, body: wbody(html, 'pad') });
 }
 
 /* ---------------- projects ---------------- */
@@ -242,9 +239,9 @@ function projectsWindow() {
 	}).join('');
 
 	var html = '' +
-		'<p class="lede">Six things I built because they were one step away from something that annoyed me.</p>' +
+		'<p class="lede">Six interesting projects ive built.</p>' +
 		'<div class="sunken-panel list"><table class="filelist">' +
-		'  <thead><tr><th>Name</th><th>Stack</th><th>Year</th></tr></thead>' +
+		'  <thead><tr><th>Name</th><th>Tech</th><th>Year</th></tr></thead>' +
 		'  <tbody>' + rows + '</tbody>' +
 		'</table></div>' +
 		'<div class="row-buttons">' +
@@ -276,7 +273,7 @@ function projectWindow(p) {
 		(p.image ? '<div class="shot"><img src="' + p.image + '" alt="' + p.caption + '">' +
 			(p.caption ? '<span class="shot-cap">' + p.caption + '</span>' : '') + '</div>' : '') +
 		'<p class="lede">' + p.blurb + '</p>' +
-		'<fieldset><legend>The hard part</legend><p>' + p.hard + '</p></fieldset>' +
+		'<fieldset><legend>Detailss</legend><p>' + p.hard + '</p></fieldset>' +
 		'<p class="stack">' + p.stack.map(function (s) {
 			return '<span class="chip">' + s + '</span>';
 		}).join('') + '</p>' +
@@ -302,7 +299,7 @@ function openLiveDemo(url, name) {
 	openTagged('iframe:' + url, function () {
 		var w = Math.min(window.innerWidth - 80, 1044);
 		var h = Math.min(window.innerHeight - 140, 612);
-		return simpleIframe(url, { title: '🌐 ' + name + ' — live', width: w, height: h, max: false, canResize: true });
+		return simpleIframe(url, { title: '🌐 ' + name + ' - live', width: w, height: h, max: false, canResize: true });
 	}, 30, 10);
 }
 
@@ -323,14 +320,14 @@ function experienceWindow() {
 		'  <div class="xp-what">' +
 		'    <h2>Software Developer Co-op · Nokia</h2>' +
 		'    <p class="pf-role">Murray Hill, NJ · optical networking</p>' +
-		'    <img class="xp-photo" src="img/projects/nokia-me.jpg" alt="Peter Saburov outside Nokia Bell Labs">' +
-		'    <p>Optical transport gear emits enormous, inconsistently formatted log dumps. Engineers were reading them by hand to find the node that broke first.</p>' +
+		'    <img class="xp-photo" src="img/projects/nokia-me.jpg" alt="outside Nokia Bell Labs">' +
+		'    <p>Optical transport gear outputs huge, inconsistently formatted log dumps. To diagnose issues engineers were reading them by hand or using clunky scripts.</p>' +
 		'    <ul class="tight">' +
 		'      <li>Designed Python and regex parsers that extract telemetry from complex vendor log files.</li>' +
 		'      <li>Automated the repetitive extraction work, a <b>60% increase in workflow efficiency</b> for the team.</li>' +
 		'      <li>Built analysis tooling in Pandas and SQL over the extracted records.</li>' +
 		'    </ul>' +
-		'    <p class="fine">The win was not a feature. It was shrinking the time between “something broke” and “we know where”.</p>' +
+		'    <p class="fine">I love working with stuff involving hardware</p>' +
 		'  </div>' +
 		'</div>' +
 		'<div class="xp">' +
@@ -338,7 +335,7 @@ function experienceWindow() {
 		'  <div class="xp-what">' +
 		'    <h2>Self-hosted infrastructure</h2>' +
 		'    <p class="pf-role">Oracle Cloud · RHEL · arm64</p>' +
-		'    <p>A hardened VPS running real services: Fail2Ban, key-only SSH, an Nginx reverse proxy on non-standard ports, TLS, and Docker deployments. Personal site and domain host.</p>' +
+		'    <p>A hardened VPS running real services: Fail2Ban, key-only SSH, an Nginx reverse proxy, TLS, and Docker deployments. I do also have infrastructure at home: Proxmox, NAS, HomeAssistant, media services.</p>' +
 		'  </div>' +
 		'</div>' +
 		'<div class="xp">' +
@@ -356,11 +353,11 @@ function experienceWindow() {
 		'  <div class="xp-what">' +
 		'    <h2>B.S. Computer Science · NJIT</h2>' +
 		'    <p class="pf-role">Newark, NJ</p>' +
-		'    <p>Data Structures &amp; Algorithms, Database Design, Principles of Operating Systems, Programming Language Concepts, Internet Applications. ACM member.</p>' +
+		'    <p>Adv Data Structures &amp; Algorithms, Database Design, Principles of Operating Systems, Programming Language Concepts, Internet Applications. ACM member.</p>' +
 		'  </div>' +
 		'</div>';
 
-	return createWindow({ title: '💼 Experience', width: 620, height: 620, body: wbody(html, 'pad') });
+	return createWindow({ title: '💼 Experience', width: 620, height: 600, body: wbody(html, 'pad') });
 }
 
 /* ---------------- resume ---------------- */
@@ -428,7 +425,7 @@ function skillsWindow() {
 
 function contactWindow() {
 	var html = '' +
-		'<p class="lede">Newark, New Jersey. Most of what I build is on GitHub — the rest is open on this desktop.</p>' +
+		'<p class="lede">Jersey, NYC area.</p>' +
 		'<div class="contact">' +
 		'  <div class="contact-links">' +
 		'    <a href="' + GH + '" target="_blank" rel="noopener" data-outbound="' + GH + '" data-from="contact"><button class="wide">GitHub — zigzag1001</button></a>' +
@@ -440,7 +437,7 @@ function contactWindow() {
 		'    <p class="fine">scan for the site</p>' +
 		'  </div>' +
 		'</div>' +
-		'<p class="fine">Best reached through LinkedIn.</p>';
+		'<p class="fine">Best is probably LinkedIn.</p>';
 
 	return createWindow({ title: '📇 Contact', width: 480, height: 262, body: wbody(html, 'pad') });
 }
@@ -538,11 +535,11 @@ function customWin() {
 
 /* the bin of things that did not survive */
 var DELETED = [
-	{ name: 'poggersbot_v1.py', note: 'One file, 900 lines, no database. Served its purpose until it did not.' },
-	{ name: 'llm_pipeline_sync.py', note: 'The nine-second version. Kept as a reminder that the first design was correct and slow.' },
-	{ name: 'notes_to_self.txt', note: '"just rewrite it in rust" — 2023. It was not just a rewrite.' },
-	{ name: 'webxp_branch/', note: 'An entire Windows XP fork, abandoned at the taskbar.' },
-	{ name: 'final_final_v2.html', note: 'We do not talk about this one.' }
+	{ name: 'poggersbot_v1.py', note: 'One file, billion lines, laggy, single server, local files only.' },
+	{ name: 'llm_pipeline_sync.py', note: 'The nine-second version. Not async.' },
+	{ name: 'notes_to_self.txt', note: 'sumn bout poop and farts' },
+	{ name: 'webxp_branch/', note: 'A Windows XP web environment, find it at my friends website.' },
+	{ name: 'id_rsa', note: 'This is my private key, no lookey pls' }
 ];
 
 function recycleBinWindow() {
@@ -551,7 +548,7 @@ function recycleBinWindow() {
 	}).join('');
 
 	var html = '' +
-		'<p class="lede">Things that were deleted on purpose, and one that was not.</p>' +
+		'<p class="lede">Things that you shant see. muehehehe</p>' +
 		'<div class="sunken-panel list short"><table class="filelist"><tbody>' + rows + '</tbody></table></div>' +
 		'<p id="bin-note" class="fine">Select an item.</p>' +
 		'<div class="row-buttons"><button id="bin-restore">Restore</button><button id="bin-empty">Empty Bin</button></div>';
@@ -569,7 +566,9 @@ function recycleBinWindow() {
 	});
 	win.querySelector('#bin-restore').onclick = function () {
 		track('easter-egg-run', { egg: 'recycle-bin-restore', item: DELETED[sel].name });
-		openProject('poggers');
+		// openProject('poggers');
+        // select random project
+        openProject(PROJECTS[Math.floor(Math.random() * PROJECTS.length)].key);
 	};
 	win.querySelector('#bin-empty').onclick = function () {
 		track('easter-egg-run', { egg: 'recycle-bin-empty' });

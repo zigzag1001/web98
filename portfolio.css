@@ -4,6 +4,54 @@
    plus the custom Start button.
    ========================================================= */
 
+/* ---------- font ---------- */
+/* 98.css ships MS Sans Serif traced from the 11px bitmap: every metric is a
+   multiple of 2048/11, and it carries TrueType hinting that grid-fits each
+   stem on its own. So 11/22/33px are exact and everything between snaps stems
+   to 1px or 2px per glyph, which is the ragged weighting you see at 12-13px.
+   W95FA is the same letterforms drawn without hinting or grid-fitting, so it
+   stays evenly weighted at any size (softer, never ragged). OFL, self-hosted.
+   Redeclaring the family name here overrides 98.css's @font-face further up. */
+@font-face {
+	font-family: "Pixelated MS Sans Serif";
+	src: url("fonts/w95f.woff2") format("woff2"),
+	     url("fonts/w95f.woff") format("woff");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* W95FA ships no bold face, and letting the browser synthesise one from the
+   regular face gives a weight that barely reads as bold at 11px. So bold text
+   keeps 98.css's own bold: it is exact at 11px (where the chrome uses it) and
+   only goes ragged at the in-between sizes this swap is meant to fix. */
+
+/* W95FA has no em dash, en dash or middot, which the copy uses constantly.
+   Without this they silently fall back to Arial and break the texture mid
+   sentence, so those three codepoints are served by 98.css's own face. */
+@font-face {
+	font-family: "Pixelated MS Sans Serif";
+	src: url("https://unpkg.com/98.css@0.1.4/build/ms_sans_serif.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	unicode-range: U+00B7, U+2013-2014;
+}
+
+/* W95FA has no hinting, so 98.css's -webkit-font-smoothing: none would render
+   it as hard 1-bit edges at every non-integer size (macOS only; no-op on
+   Windows). Let the browser smooth it instead. */
+button,
+label,
+input,
+textarea,
+select,
+option,
+ul.tree-view,
+.window,
+.title-bar {
+	-webkit-font-smoothing: auto;
+}
+
 /* ---------- start button ---------- */
 /* raised 98 bevel around the flag, like the bitmap button it replaces */
 .start-button {
@@ -34,8 +82,8 @@
 }
 
 .start-flag {
-	width: 16px;
-	height: 16px;
+	width: 21px;
+	height: 21px;
 	image-rendering: pixelated;
 }
 
@@ -223,7 +271,8 @@ fieldset ul {
 }
 
 .pf-id h1 {
-	font-size: 21px;
+	/* 22, not 21: the bold face is exact on the 11px grid */
+	font-size: 22px;
 	margin: 0 0 5px;
 	font-weight: bold;
 }
