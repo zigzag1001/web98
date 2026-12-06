@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/98.css@0.1.4/build/98.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
   <link rel="stylesheet" href="style.css?nocache=2" />
-  <link rel="stylesheet" href="portfolio.css?nocache=2" />
+  <link rel="stylesheet" href="portfolio.css?nocache=3" />
   <!-- analytics: keep the shim first so the desktop still works if the script is blocked -->
   <script>window.umami = window.umami || { track: function () { } };</script>
   <script defer src="https://direct.weekoldroadkill.com/uma-app/script.js"
@@ -47,8 +47,21 @@
   </div>
   <div class="startmenucontainer">
     <div class="startmenu norem window animate__animated">
-      <div class="win98name">Windows98</div>
+      <div class="win98name">
+        <div class="title-bar">
+          <div class="title-bar-text">Windows98</div>
+        </div>
+      </div>
       <div class="startmenucontent">
+        <div class="startmenuitem" onclick="customWin();">
+          <p>📁 New Window</p>
+        </div>
+        <div class="startmenuitem" onclick="randomWinodws();">
+          <p>💥 Random Windows</p>
+        </div>
+        <div class="startmenuitem" onclick="closeAll();">
+          <p>⛔ Close All</p>
+        </div>
         <div class="startmenuitem" onclick="startAbout();">
           <p>👤 About Me</p>
         </div>
@@ -61,23 +74,8 @@
         <div class="startmenuitem" onclick="startResume();">
           <p>📄 Résumé</p>
         </div>
-        <div class="startmenuitem" onclick="startSkills();">
-          <p>💾 Skills.txt</p>
-        </div>
         <div class="startmenuitem" onclick="startContact();">
           <p>📇 Contact</p>
-        </div>
-        <div class="startmenuitem" onclick="startLink('https://github.com/zigzag1001');">
-          <p>🌐 GitHub</p>
-        </div>
-        <div class="startmenuitem" onclick="startLink('https://linkedin.com/in/petersab');">
-          <p>🌐 LinkedIn</p>
-        </div>
-        <div class="startmenuitem" onclick="startFunStuff();">
-          <p>💥 Fun Stuff</p>
-        </div>
-        <div class="startmenuitem" onclick="closeAll();">
-          <p>⛔ Close All</p>
         </div>
       </div>
     </div>
@@ -88,6 +86,6 @@
 </body>
 
 <script src="script.js?nocache=2"></script>
-<script src="portfolio.js?nocache=2"></script>
+<script src="portfolio.js?nocache=3"></script>
 
 </html>

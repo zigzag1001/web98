@@ -10,8 +10,10 @@
 	display: flex;
 	align-items: center;
 	gap: 5px;
-	margin: 3px 0 3px 4px;
-	padding: 0 8px 0 4px;
+	margin: 0 0 0 4px;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 0 9px 0 4px;
 	user-select: none;
 	cursor: pointer;
 	background: #c0c0c0;
@@ -45,58 +47,26 @@
 }
 
 
-/* ---------- start menu (more items than the original) ---------- */
+/* ---------- start menu ---------- */
+/* the upstream menu is sized for five entries; this one has eight, so the
+   panel and its rotated title bar are scaled together, nothing else changes */
 .startmenu {
-	height: 352px;
+	height: 520px;
 }
 
-.startmenucontent {
-	top: 6px;
-}
-
-.startmenuitem {
-	font-size: 1.18em;
-	padding-left: 8px;
-	padding-top: 6px;
-	padding-bottom: 6px;
-	width: 178px;
-}
-
-.startmenuitem p {
-	margin: 0;
-	line-height: 1.25;
-}
-
-/* no submenus in this build, so no submenu arrows */
-.startmenuitem p::after {
-	content: none;
-}
-
-.startmenuitem p::first-letter {
-	font-size: 1.35em;
-}
-
-/* side banner: a full-height navy strip with vertical text */
 .win98name {
-	position: absolute;
-	left: 0;
-	top: 0;
-	bottom: 0;
-	width: 27px;
-	background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
-	color: #fff;
-	font-family: "Pixelated MS Sans Serif", Arial;
-	font-weight: bold;
-	font-size: 13px;
-	letter-spacing: 0.08em;
-	writing-mode: vertical-rl;
-	transform: rotate(180deg);
-	transform-origin: center;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	overflow: hidden;
-	pointer-events: none;
+	width: 355px;
+}
+
+@media (max-height: 620px) {
+	.startmenu {
+		height: calc(100vh - 44px);
+	}
+
+	.startmenucontent {
+		overflow-y: auto;
+		max-height: calc(100% - 8px);
+	}
 }
 
 /* ---------- interaction polish ---------- */
@@ -139,6 +109,16 @@ button,
 
 .window[data-tag] > .window-body.pad {
 	height: auto;
+}
+
+/* iframe windows: the frame fills the body exactly (the base style assumes a
+   block body and offsets the frame by the title bar) */
+.window[data-tag] .window-body > iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	box-sizing: border-box;
 }
 
 /* body that hosts a single full-height child (notepad, paper pages) */
@@ -237,6 +217,12 @@ fieldset ul {
 
 .pf-actions button {
 	width: 100%;
+}
+
+/* a bare button next to a linked one (e.g. Live demo) shares the row evenly */
+.pf-actions > button {
+	flex: 1;
+	width: auto;
 }
 
 /* forms inside easter egg windows */

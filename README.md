@@ -19,16 +19,18 @@ A personal portfolio built on top of [web98](https://github.com/zigzag1001/web98
 | GitHub | github.com/zigzag1001 | — |
 | Recycle Bin | Bin window | deleted projects, with an Empty Bin button |
 
-Close All lives in the Start menu. `Fun Stuff` in the Start menu holds the toys.
+The Start menu keeps the upstream layout — New Window, Random Windows, Close All, then the
+portfolio entries — with the original rotated "Windows98" banner.
 
 The Start menu mirrors these, and every open window gets a taskbar button.
 
 ## Easter eggs
 
-- **Fun Stuff** (Start menu): Random Windows, New Window, Recycle Bin.
+`randomWinodws()` and `customWin()` are copied unchanged from the upstream `hardcoded.js` — same
+dialog, same copy, same random-window behaviour. On top of those:
+
+- **Recycle Bin** (desktop): deleted projects, with a Restore and an Empty Bin button.
 - **Konami code** anywhere on the desktop: ↑ ↑ ↓ ↓ ← → ← → B A.
-- **Recycle Bin → Empty Bin** does what it says.
-- The Random Windows counter is capped at 400, because someone will type 400.
 
 ## Analytics
 
@@ -38,6 +40,7 @@ working when the script is blocked. Events, all with properties:
 | Event | Properties |
 | --- | --- |
 | `window-open` / `window-focus` | `window` (tag, e.g. `projects`, `project:llm`) |
+| `live-demo` | `url`, `project` |
 | `project-open` | `project`, `name` |
 | `outbound` | `url`, `from` (`about`, `contact`, `project:<key>`, `start-menu`) |
 | `easter-egg` | `egg` (`random-windows`, `custom-window`, `recycle-bin`, `konami`) |
@@ -50,7 +53,8 @@ working when the script is blocked. Events, all with properties:
 - Desktop icons are now created in `portfolio.js`; the two demo icons that `script.js` created on load were removed.
 - Rebuilt the Start button as CSS bevel plus a local flag icon (the upstream hot-linked a DeviantArt bitmap).
 - Removed the two demo desktop icons that `script.js` created on load; icons live in `portfolio.js`.
-- Live demo links point at `zigzag1001.github.io` (the z.001201.xyz redirect target) instead of the old paths.
+- Live demos open in an iframe window, exactly as the upstream profile rows did, and point at
+  `zigzag1001.github.io` (the z.001201.xyz redirect target).
 - Window bodies are flex columns so content cannot spill outside the frame; the skills Notepad scrolls inside its own border.
 - Added a viewport meta tag, tap-to-open on touch devices, and window sizing that fits small screens.
 - URL parameters: `?blank` opens the desktop with no windows (useful for screenshots). No other parameters are used.

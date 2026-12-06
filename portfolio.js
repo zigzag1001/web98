@@ -34,7 +34,7 @@ const PROJECTS = [
 		source: 'https://github.com/zigzag1001/LLM-to-TTS',
 		live: null,
 		w: 600,
-		h: 615
+		h: 614
 	},
 	{
 		key: 'poggers',
@@ -50,7 +50,7 @@ const PROJECTS = [
 		source: 'https://github.com/zigzag1001/poggersbotv2',
 		live: null,
 		w: 600,
-		h: 620
+		h: 562
 	},
 	{
 		key: 'pixelsort',
@@ -66,7 +66,7 @@ const PROJECTS = [
 		source: 'https://github.com/zigzag1001/pixel-sort-rs',
 		live: 'https://zigzag1001.github.io/pixel-sort-rs/',
 		w: 600,
-		h: 620
+		h: 558
 	},
 	{
 		key: 'web98',
@@ -82,7 +82,7 @@ const PROJECTS = [
 		source: 'https://github.com/zigzag1001/web98',
 		live: 'https://zigzag1001.github.io/',
 		w: 600,
-		h: 600
+		h: 557
 	},
 	{
 		key: 'pixelwind',
@@ -97,7 +97,7 @@ const PROJECTS = [
 		source: 'https://github.com/zigzag1001/pixelWind/tree/wasm',
 		live: 'https://zigzag1001.github.io/pixelWind/',
 		w: 520,
-		h: 460
+		h: 250
 	},
 	{
 		key: 'vps',
@@ -111,9 +111,9 @@ const PROJECTS = [
 		blurb: 'A hardened VPS hosting my site, a Pi-hole and media tooling. Key-only SSH, Fail2Ban, an Nginx reverse proxy on non-standard ports, TLS, and Docker services I actually maintain.',
 		hard: 'RHEL on arm64 means half the tutorials do not apply and most prebuilt binaries do not exist. Every service was built from source or rebuilt for the architecture. It has been broken and rebuilt more than once — that is the point.',
 		source: null,
-		live: SITE,
+		live: null,
 		w: 560,
-		h: 560
+		h: 570
 	}
 ];
 
@@ -274,14 +274,30 @@ function projectWindow(p) {
 		'<p class="stack">' + p.stack.map(function (s) {
 			return '<span class="chip">' + s + '</span>';
 		}).join('') + '</p>' +
-		linkRow([
-			{ label: 'Source', url: p.source, show: !!p.source, from: 'project:' + p.key },
-			{ label: 'Live demo', url: p.live, show: !!p.live, from: 'project:' + p.key }
-		].filter(function (l) { return l.show; })) +
+		'<div class="pf-actions">' +
+		(p.source ? '<a href="' + p.source + '" target="_blank" rel="noopener" data-outbound="' + p.source + '" data-from="project:' + p.key + '"><button>Source</button></a>' : '') +
+		(p.live ? '<button class="live-btn">Live demo</button>' : '') +
+		'</div>' +
 		'<p class="fine">' + p.tagline + '</p>';
 
 	var h = p.image ? p.h : 250;
-	return createWindow({ title: p.name, width: p.w, height: h, body: wbody(html, 'pad') });
+	var win = createWindow({ title: p.name, width: p.w, height: h, body: wbody(html, 'pad') });
+
+	// live demos open in their own window, the way the original profile rows did
+	var liveBtn = win.querySelector('.live-btn');
+	if (liveBtn) {
+		liveBtn.onclick = function () { openLiveDemo(p.live, p.name); };
+	}
+	return win;
+}
+
+function openLiveDemo(url, name) {
+	track('live-demo', { url: url, project: name });
+	openTagged('iframe:' + url, function () {
+		var w = Math.min(window.innerWidth - 80, 1044);
+		var h = Math.min(window.innerHeight - 140, 612);
+		return simpleIframe(url, { title: name + ' — live', width: w, height: h, max: false, canResize: true });
+	}, 30, 10);
 }
 
 function openProject(key) {
@@ -423,54 +439,94 @@ function contactWindow() {
 }
 
 
-/* ---------------- easter eggs ---------------- */
+/* ---------------- easter eggs (from the upstream build) ---------------- */
 
-/* classic: ask for a number, fill the desktop with throwaway windows */
-function randomWindowControl() {
-	var body = wbody('' +
-		'<p>How many windows?</p>' +
-		'<div class="row-inline">' +
-		'  <input id="rw-count" type="number" value="40" min="1" max="400">' +
-		'  <button id="rw-go">OK</button>' +
-		'</div>' +
-		'<p class="fine">Click a window to make it disappear. Closing this one releases the horde.</p>', 'pad');
+// random winow creation controller
+function randomWinodws() {
+	var windowbody = document.createElement('div');
+	windowbody.className = 'window-body';
+	windowbody.appendChild(document.createElement('p')).textContent = 'AAAAAAAAAAAAAAAAA';
 
-	var win = createWindow({ title: 'Random Windows', width: 300, height: 150, body: body });
-	track('easter-egg', { egg: 'random-windows' });
+	var input = windowbody.appendChild(document.createElement('input'));
+	input.type = 'number';
+	input.value = 50;
+	input.min = 1;
+	input.max = 500;
+	input.style.width = '170px';
+	input.style.marginBottom = '10px';
 
-	win.querySelector('#rw-go').onclick = function () {
-		var n = parseInt(win.querySelector('#rw-count').value, 10);
-		if (isNaN(n) || n < 1) n = 1;
-		winnum = Math.min(n, 400);
-		track('easter-egg-run', { egg: 'random-windows', windows: winnum });
-		win.querySelector('.window-body').innerHTML = '<p>Releasing ' + winnum + ' windows…</p>';
+	var buttons = windowbody.appendChild(document.createElement('div'));
+	buttons.style.textAlign = 'center';
+
+	var okbutton = buttons.appendChild(document.createElement('button'));
+	okbutton.textContent = 'OK';
+	okbutton.onclick = function() {
+		windowbody.closest('.window').classList.add('animate__bounceInUp');
+		winnum = input.value;
+		if (winnum > 500) {
+			winnum = 500;
+		}
+
+		input.remove();
+		buttons.style.textAlign = 'left';
+		x = Math.floor(Math.random() * (window.innerWidth - 500));
+		y = Math.floor(Math.random() * (window.innerHeight - 240));
+		windowbody.closest('.window').style.left = x + 'px';
+		windowbody.closest('.window').style.top = y + 'px';
+
 		fillRandWin();
-	};
-	return win;
+		setTimeout(function() {
+			windowbody.closest('.window').classList.remove('animate__bounceInUp');
+		}, 1000);
+	}
+
+	var cancelbutton = buttons.appendChild(document.createElement('button'));
+	cancelbutton.textContent = 'Cancel';
+	cancelbutton.onclick = function() {
+		clearWins('randwin');
+		setTimeout(function() {
+			removeWindow(windowbody.closest('.window'));
+		}, 350);
+	}
+
+	var div = createWindow({ body: windowbody });
+	div.classList.add('randwincontrol');
+
+	addWindow(div);
 }
 
-/* classic: make your own window */
-function customWindowControl() {
-	var body = wbody('' +
-		'<div class="row-inline column">' +
-		'  <input id="cw-title" placeholder="Window title">' +
-		'  <textarea id="cw-body" rows="4" placeholder="Window body"></textarea>' +
-		'  <button id="cw-go">Create</button>' +
-		'</div>', 'pad');
 
-	var win = createWindow({ title: 'New Window', width: 320, height: 250, body: body });
-	track('easter-egg', { egg: 'custom-window' });
+// custom window creation controller
+function customWin() {
+	var windowbody = document.createElement('div');
+	windowbody.className = 'window-body';
 
-	win.querySelector('#cw-go').onclick = function () {
-		var t = win.querySelector('#cw-title').value || 'Untitled';
-		var b = win.querySelector('#cw-body').value || 'You left this blank.';
-		var made = createWindow({ title: t, width: 320, height: 200, body: wbody('<p>' + b.replace(/</g, '&lt;') + '</p>', 'pad') });
-		made.dataset.tag = 'custom:' + Date.now();
-		place(made, 80 + Math.random() * Math.max(20, innerWidth - 420), 80 + Math.random() * Math.max(20, innerHeight - 320));
-		track('easter-egg-run', { egg: 'custom-window' });
-		removeWindow(win);
-	};
-	return win;
+	var form = windowbody.appendChild(document.createElement('div'));
+	form.style.display = 'flex';
+	form.style.flexDirection = 'column';
+	var in_winname = form.appendChild(document.createElement('input'));
+	var in_winbody = form.appendChild(document.createElement('textarea'));
+	var submit = form.appendChild(document.createElement('button'));
+	in_winname.style.padding = '5px';
+	in_winname.placeholder = 'Window Title';
+	in_winbody.placeholder = 'Window Body';
+	in_winbody.style.padding = '5px';
+	submit.textContent = 'Submit';
+	submit.onclick = function() {
+		removeWindow(windowbody.closest('.window'));
+		var div = createWindow({
+			title: in_winname.value,
+			body: simplebody(in_winbody.value)
+		});
+		div.classList.add('customwin');
+		addWindow(div);
+		umami.track('customwin');
+	}
+
+	var custom = createWindow({ body: windowbody, title: 'Create Custom Window' })
+	custom.classList.add('customwincontrol');
+
+	addWindow(custom);
 }
 
 /* the bin of things that did not survive */
@@ -519,26 +575,6 @@ function recycleBinWindow() {
 	return win;
 }
 
-/* one place to find the toys */
-function funStuffWindow() {
-	var html = '' +
-		'<p class="lede">Toys that came with the desktop. Nothing here is part of the portfolio, which is rather the point.</p>' +
-		'<div class="row-buttons column-buttons">' +
-		'  <button id="fun-random">💥 Random Windows</button>' +
-		'  <button id="fun-custom">📁 New Window</button>' +
-		'  <button id="fun-bin">🗑 Recycle Bin</button>' +
-		'</div>' +
-		'<p class="fine">Try the Konami code on the desktop, or open the Recycle Bin and press Empty Bin.</p>';
-
-	var win = createWindow({ title: 'Fun Stuff', width: 340, height: 246, body: wbody(html, 'pad') });
-	win.querySelector('#fun-random').onclick = function () { removeWindow(win); setTimeout(startRandomWindows, 260); };
-	win.querySelector('#fun-custom').onclick = function () { removeWindow(win); setTimeout(startCustomWindow, 260); };
-	win.querySelector('#fun-bin').onclick = function () { removeWindow(win); setTimeout(function () { openTagged('recycle', recycleBinWindow); }, 260); };
-	return win;
-}
-
-function startFunStuff() { openTagged('fun', funStuffWindow, 70, 45); }
-
 /* konami code */
 var KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 var konamiIndex = 0;
@@ -576,8 +612,6 @@ function startExperience() { openTagged('experience', experienceWindow, 12, 6); 
 function startResume() { openTagged('resume', resumeWindow, 30, 18); }
 function startSkills() { openTagged('skills', skillsWindow, 40, 30); }
 function startContact() { openTagged('contact', contactWindow, -20, 10); }
-function startRandomWindows() { openTagged('random', randomWindowControl, 60, 40); }
-function startCustomWindow() { openTagged('custom', customWindowControl, 80, 50); }
 function startLink(url) {
 	track('outbound', { url: url, from: 'start-menu' });
 	window.open(url, '_blank', 'noopener');
