@@ -180,7 +180,11 @@ function openTagged(tag, build, dx, dy) {
 		if (w.dataset.tag === tag && !w.classList.contains('animate__bounceOutRight')) existing = w;
 	});
 	if (existing) {
-		if (existing.style.display === 'none') minimizeWindow(existing);
+		if (existing.style.display === 'none') {
+			minimizeWindow(existing);
+		} else {
+			sfx('open');
+		}
 		existing.style.zIndex = maxz++;
 		return existing;
 	}
@@ -478,6 +482,8 @@ function randomWinodws() {
 		windowbody.closest('.window').style.left = x + 'px';
 		windowbody.closest('.window').style.top = y + 'px';
 
+		window.__quietShellSounds = true;
+		setTimeout(function () { window.__quietShellSounds = false; }, Math.max(1, Number(winnum) || 50) * 10 + 320);
 		fillRandWin();
 		setTimeout(function() {
 			windowbody.closest('.window').classList.remove('animate__bounceInUp');
@@ -487,7 +493,9 @@ function randomWinodws() {
 	var cancelbutton = buttons.appendChild(document.createElement('button'));
 	cancelbutton.textContent = 'Cancel';
 	cancelbutton.onclick = function() {
+		window.__quietShellSounds = true;
 		clearWins('randwin');
+		setTimeout(function () { window.__quietShellSounds = false; }, 600);
 		setTimeout(function() {
 			removeWindow(windowbody.closest('.window'));
 		}, 350);
@@ -621,13 +629,14 @@ function sendIconToBin(icon, homeLeft, homeTop) {
 		id: 'icon-' + (++binSeq),
 		kind: 'icon',
 		name: name,
-		note: 'A desktop shortcut. Restore puts it back.',
+		note: icon.dataset.folder ? 'A desktop folder. Restore puts it back.' : 'A desktop shortcut. Restore puts it back.',
 		el: icon,
 		left: homeLeft != null ? homeLeft : icon.style.left,
 		top: homeTop != null ? homeTop : icon.style.top,
 		timer: 0
 	};
 	BIN.push(entry);
+	sfx('trash');
 	track('easter-egg-run', { egg: 'recycle-bin-delete', item: name });
 
 	icon.style.pointerEvents = 'none';
@@ -747,6 +756,7 @@ function recycleBinWindow() {
 			updateBinIcon();
 			render();
 			note.textContent = 'Restored ' + entry.name + ' to the desktop.';
+			sfx('click');
 		} else {
 			// these files never existed; the joke stays
 			openProject(PROJECTS[Math.floor(Math.random() * PROJECTS.length)].key);
@@ -766,6 +776,7 @@ function recycleBinWindow() {
 
 		BIN.length = 0;
 		updateBinIcon();
+		sfx('bin');
 		emptyBtn.disabled = true;
 		restoreBtn.disabled = true;
 		note.textContent = 'Deleting...';
@@ -810,6 +821,7 @@ function recycleBinWindow() {
    menu. About lands on top at the end of the run. */
 function projectBurst(step) {
 	step = step || 180;
+	window.__quietShellSounds = true;
 	var order = PROJECTS.slice();
 	for (var i = order.length - 1; i > 0; i--) {
 		var j = Math.floor(Math.random() * (i + 1));
@@ -824,12 +836,14 @@ function projectBurst(step) {
 			addWindow(win, 0, 0);
 		}, i * step);
 	});
+	setTimeout(function () { window.__quietShellSounds = false; }, order.length * step + 80);
 	return order.length * step;
 }
 
 // start-menu entry: clear the old burst, then run it again
 function startProjectBurst() {
 	track('easter-egg', { egg: 'project-burst' });
+	window.__quietShellSounds = true;
 	var closable = [];
 	PROJECTS.forEach(function (p) {
 		var w = document.querySelector('.window[data-tag="project:' + p.key + '"]');
@@ -859,6 +873,731 @@ document.addEventListener('click', function (e) {
 	track('outbound', { url: link.dataset.outbound, from: link.dataset.from || 'unknown' });
 });
 
+/* ---------------- shell: sound, wallpaper, context menus ---------------- */
+
+var WALLPAPERS = [
+	{ id: 'teal', name: 'Teal', cls: 'wallpaper-teal' },
+	{ id: 'clouds', name: 'Clouds', cls: 'wallpaper-clouds' },
+	{ id: 'midnight', name: 'Midnight', cls: 'wallpaper-midnight' },
+	{ id: 'blueprint', name: 'Blueprint', cls: 'wallpaper-blueprint' }
+];
+
+var SOUND = loadSoundPrefs();
+var SOUND_ARMED = false;
+var audioCtx = null;
+var volBeepTimer = 0;
+
+function loadSoundPrefs() {
+	var prefs = { volume: 0.4, muted: false };
+	try {
+		var raw = localStorage.getItem('web98:sound');
+		if (raw) {
+			var saved = JSON.parse(raw);
+			if (typeof saved.volume === 'number') prefs.volume = Math.max(0, Math.min(1, saved.volume));
+			if (typeof saved.muted === 'boolean') prefs.muted = saved.muted;
+		}
+	} catch (e) { /* private mode, no problem */ }
+	return prefs;
+}
+
+function saveSoundPrefs() {
+	try {
+		localStorage.setItem('web98:sound', JSON.stringify(SOUND));
+	} catch (e) { /* ignore */ }
+}
+
+function getAudio() {
+	if (audioCtx) return audioCtx;
+	var Ctx = window.AudioContext || window.webkitAudioContext;
+	if (!Ctx) return null;
+	try { audioCtx = new Ctx(); } catch (e) { audioCtx = null; }
+	return audioCtx;
+}
+
+/* tiny synthesized system sounds; no assets, no third-party audio */
+function sfx(name) {
+	if (!SOUND_ARMED || window.__quietShellSounds || SOUND.muted || SOUND.volume <= 0) return;
+	var ctx = getAudio();
+	if (!ctx) return;
+	try {
+		if (ctx.state === 'suspended') ctx.resume();
+		var patterns = {
+			click: [[720, .025, .05]],
+			open: [[523.25, .045, .06], [783.99, .065, .05]],
+			close: [[523.25, .035, .045], [392, .04, .04], [261.63, .055, .035]],
+			min: [[440, .035, .045], [329.63, .045, .04]],
+			restore: [[392, .035, .045], [523.25, .05, .045]],
+			max: [[523.25, .035, .045], [659.25, .045, .045], [783.99, .055, .04]],
+			trash: [[392, .04, .05], [293.66, .05, .04], [196, .075, .03]],
+			error: [[196, .10, .08], [146.83, .14, .06]],
+			bin: [[440, .04, .06], [329.63, .05, .05], [220, .08, .04]]
+		};
+		var notes = patterns[name] || patterns.click;
+		var when = ctx.currentTime;
+		notes.forEach(function (note) {
+			var osc = ctx.createOscillator();
+			var gain = ctx.createGain();
+			osc.type = name === 'error' ? 'square' : 'triangle';
+			osc.frequency.setValueAtTime(note[0], when);
+			gain.gain.setValueAtTime(0.0001, when);
+			gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, SOUND.volume * note[2]), when + 0.006);
+			gain.gain.exponentialRampToValueAtTime(0.0001, when + note[1]);
+			osc.connect(gain);
+			gain.connect(ctx.destination);
+			osc.start(when);
+			osc.stop(when + note[1] + 0.02);
+			when += note[1] * 0.7;
+		});
+	} catch (e) { /* audio is decoration, never a failure */ }
+}
+
+function updateTrayVolume() {
+	var btn = document.getElementById('tray-volume');
+	if (!btn) return;
+	var img = btn.querySelector('img');
+	var off = SOUND.muted || SOUND.volume <= 0;
+	if (img) img.src = 'img/icon/' + (off ? 'loudspeaker_muted-0.png' : 'loudspeaker_rays-1.png');
+	var label = off ? 'Volume: muted' : 'Volume: ' + Math.round(SOUND.volume * 100) + '%';
+	btn.title = label;
+	btn.setAttribute('aria-label', label);
+}
+
+function getWallpaperId() {
+	try {
+		var id = localStorage.getItem('web98:wallpaper');
+		if (WALLPAPERS.some(function (w) { return w.id === id; })) return id;
+	} catch (e) { /* ignore */ }
+	return 'teal';
+}
+
+function applyWallpaper(id, persist) {
+	var desktop = document.querySelector('.desktop');
+	if (!desktop) return;
+	var found = WALLPAPERS.some(function (w) { return w.id === id; }) ? id : 'teal';
+	WALLPAPERS.forEach(function (w) {
+		desktop.classList.toggle(w.cls, w.id === found);
+	});
+	if (persist !== false) {
+		try { localStorage.setItem('web98:wallpaper', found); } catch (e) { /* ignore */ }
+	}
+}
+
+/* ---------------- shell: context menus ---------------- */
+
+var CTX_MENU = null;
+
+function closeVolumePopover() {
+	if (!VOLUME_POP) return;
+	var pop = VOLUME_POP.el;
+	var outside = VOLUME_POP.outside;
+	var keys = VOLUME_POP.keys;
+	VOLUME_POP = null;
+	document.removeEventListener('mousedown', outside, true);
+	document.removeEventListener('keydown', keys, true);
+	window.removeEventListener('resize', closeVolumePopover);
+	if (pop.parentNode) pop.remove();
+	var btn = document.getElementById('tray-volume');
+	if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function closeContextMenu() {
+	if (!CTX_MENU) return;
+	var menu = CTX_MENU.el;
+	var outside = CTX_MENU.outside;
+	var keys = CTX_MENU.keys;
+	CTX_MENU = null;
+	document.removeEventListener('mousedown', outside, true);
+	document.removeEventListener('keydown', keys, true);
+	window.removeEventListener('resize', closeContextMenu);
+	window.removeEventListener('blur', closeContextMenu);
+	if (menu.parentNode) menu.remove();
+}
+
+function closeStartMenuIfOpen() {
+	var sm = document.querySelector('.startmenu');
+	if (sm && sm.style.display === 'block') toggleStartmenu(true);
+}
+
+function contextMenu(items, x, y) {
+	closeContextMenu();
+	closeVolumePopover();
+	closeStartMenuIfOpen();
+
+	var menu = document.createElement('div');
+	menu.className = 'ctx-menu';
+	menu.setAttribute('role', 'menu');
+
+	items.forEach(function (item) {
+		if (item.separator) {
+			var sep = document.createElement('div');
+			sep.className = 'ctx-sep';
+			sep.setAttribute('role', 'separator');
+			menu.appendChild(sep);
+			return;
+		}
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'ctx-item';
+		btn.setAttribute('role', 'menuitem');
+		btn.textContent = item.label;
+		if (item.disabled) {
+			btn.disabled = true;
+		} else {
+			btn.addEventListener('click', function (e) {
+				e.stopPropagation();
+				closeContextMenu();
+				sfx('click');
+				item.action();
+			});
+		}
+		menu.appendChild(btn);
+	});
+
+	menu.style.visibility = 'hidden';
+	menu.style.left = '0px';
+	menu.style.top = '0px';
+	document.body.appendChild(menu);
+	var r = menu.getBoundingClientRect();
+	var left = clamp(x, 4, Math.max(4, window.innerWidth - r.width - 4));
+	var top = clamp(y, 4, Math.max(4, window.innerHeight - r.height - 4));
+	menu.style.left = left + 'px';
+	menu.style.top = top + 'px';
+	menu.style.visibility = 'visible';
+
+	var outside = function (e) {
+		if (!menu.contains(e.target)) closeContextMenu();
+	};
+	var keys = function (e) {
+		var list = Array.prototype.slice.call(menu.querySelectorAll('.ctx-item:not(:disabled)'));
+		if (!list.length) return;
+		var idx = list.indexOf(document.activeElement);
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			closeContextMenu();
+		} else if (e.key === 'ArrowDown') {
+			e.preventDefault();
+			list[(idx + 1) % list.length].focus();
+		} else if (e.key === 'ArrowUp') {
+			e.preventDefault();
+			list[(idx - 1 + list.length) % list.length].focus();
+		} else if (e.key === 'Home') {
+			e.preventDefault();
+			list[0].focus();
+		} else if (e.key === 'End') {
+			e.preventDefault();
+			list[list.length - 1].focus();
+		} else if (e.key === 'Tab') {
+			closeContextMenu();
+		}
+	};
+	CTX_MENU = { el: menu, outside: outside, keys: keys };
+	document.addEventListener('mousedown', outside, true);
+	document.addEventListener('keydown', keys, true);
+	window.addEventListener('resize', closeContextMenu);
+	window.addEventListener('blur', closeContextMenu);
+	var first = menu.querySelector('.ctx-item:not(:disabled)');
+	if (first) first.focus();
+}
+
+function desktopIcons() {
+	return Array.prototype.slice.call(document.querySelectorAll('.desktop > .icon'));
+}
+
+function layoutDesktopIcons(icons) {
+	var desktop = document.querySelector('.desktop');
+	if (!desktop || !icons.length) return;
+	desktop.classList.add('arranging');
+	var stepY = icons[0].offsetHeight + 16;
+	var screenHeight = window.innerHeight - document.querySelector('.taskbar').offsetHeight;
+	var maxY = screenHeight - (icons[0].offsetHeight + 16) * 2;
+	var x = 3;
+	var y = 0;
+	icons.forEach(function (icon) {
+		icon.style.left = x + 'px';
+		icon.style.top = y + 'px';
+		if (y < maxY) {
+			y += stepY;
+		} else {
+			y = 0;
+			x += 90;
+		}
+	});
+	setTimeout(function () { desktop.classList.remove('arranging'); }, 260);
+}
+
+function arrangeIconsByName() {
+	var icons = desktopIcons();
+	icons.sort(function (a, b) {
+		var ap = a.querySelector('p');
+		var bp = b.querySelector('p');
+		return (ap ? ap.textContent : '').localeCompare(bp ? bp.textContent : '', undefined, { numeric: true, sensitivity: 'base' });
+	});
+	layoutDesktopIcons(icons);
+	track('desktop-action', { action: 'arrange-icons' });
+}
+
+function lineUpIcons() {
+	layoutDesktopIcons(desktopIcons());
+	track('desktop-action', { action: 'line-up-icons' });
+}
+
+function refreshDesktop() {
+	var desktop = document.querySelector('.desktop');
+	if (!desktop) return;
+	desktop.classList.remove('refreshing');
+	void desktop.offsetWidth;
+	desktop.classList.add('refreshing');
+	setTimeout(function () { desktop.classList.remove('refreshing'); }, 300);
+	sfx('click');
+	track('desktop-action', { action: 'refresh' });
+}
+
+function newDesktopFolder() {
+	var name = 'New Folder';
+	var n = 2;
+	var taken = {};
+	document.querySelectorAll('.desktop > .icon p').forEach(function (p) { taken[p.textContent] = true; });
+	while (taken[name]) {
+		name = 'New Folder (' + n + ')';
+		n++;
+	}
+	var folder = createIcon('directory_closed-0.png', name, function () {
+		openTagged('folder:' + name, function () { return folderWindow(name); });
+	});
+	folder.dataset.folder = '1';
+	document.querySelector('.desktop').appendChild(folder);
+	placeRestoredIcon(folder, '', '');
+	folder.classList.add('animate__animated', 'animate__bounceIn');
+	setTimeout(function () {
+		folder.classList.remove('animate__animated', 'animate__bounceIn');
+	}, 1000);
+	track('desktop-action', { action: 'new-folder', name: name });
+}
+
+function emptyBinFromDesktop() {
+	var win = document.querySelector('.window[data-tag="recycle"]');
+	if (win) {
+		var btn = win.querySelector('#bin-empty');
+		if (btn && !btn.disabled) {
+			btn.click();
+			return;
+		}
+	}
+	if (!BIN.length) return;
+	BIN.length = 0;
+	updateBinIcon();
+	sfx('bin');
+	track('easter-egg-run', { egg: 'recycle-bin-empty' });
+	var bin = document.querySelector('.icon[data-bin="recycle"]');
+	if (bin) {
+		bin.classList.add('bin-gulp');
+		setTimeout(function () { bin.classList.remove('bin-gulp'); }, 450);
+	}
+}
+
+function restoreAllBinIcons() {
+	var icons = BIN.filter(function (item) { return item.kind === 'icon'; });
+	if (!icons.length) return;
+	icons.forEach(function (entry) { restoreDeletedIcon(entry); });
+	for (var i = BIN.length - 1; i >= 0; i--) {
+		if (BIN[i].kind === 'icon') BIN.splice(i, 1);
+	}
+	updateBinIcon();
+	refreshBinWindow();
+	sfx('click');
+	track('easter-egg-run', { egg: 'recycle-bin-restore-all', count: icons.length });
+}
+
+function openDesktopMenu(x, y) {
+	contextMenu([
+		{ label: 'Arrange Icons by Name', action: arrangeIconsByName },
+		{ label: 'Line up Icons', action: lineUpIcons },
+		{ separator: true },
+		{ label: 'Refresh', action: refreshDesktop },
+		{ separator: true },
+		{ label: 'New Folder', action: newDesktopFolder },
+		{ separator: true },
+		{ label: 'Properties', action: function () { openTagged('display', displayPropertiesWindow); } }
+	], x, y);
+}
+
+function openIconMenu(icon, x, y) {
+	var items = [{
+		label: 'Open',
+		action: function () {
+			icon.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }));
+		}
+	}];
+
+	if (icon.dataset.bin === 'recycle') {
+		items.push({ label: 'Empty Recycle Bin', disabled: !BIN.length, action: emptyBinFromDesktop });
+		items.push({
+			label: 'Restore All',
+			disabled: !BIN.some(function (item) { return item.kind === 'icon'; }),
+			action: restoreAllBinIcons
+		});
+	} else {
+		items.push({ separator: true });
+		items.push({
+			label: 'Send to Recycle Bin',
+			action: function () { sendIconToBin(icon, icon.style.left, icon.style.top); }
+		});
+	}
+
+	items.push({ separator: true });
+	items.push({ label: 'Properties', action: function () { openIconProperties(icon); } });
+	contextMenu(items, x, y);
+}
+
+function onDesktopContextMenu(e) {
+	if (e.target.closest && (e.target.closest('.ctx-menu') || e.target.closest('.vol-popover'))) {
+		e.preventDefault();
+		return;
+	}
+	var desktop = e.target.closest ? e.target.closest('.desktop') : null;
+	if (!desktop) return;
+	e.preventDefault();
+	var icon = e.target.closest('.icon');
+	if (icon) openIconMenu(icon, e.clientX, e.clientY);
+	else openDesktopMenu(e.clientX, e.clientY);
+}
+
+/* ---------------- shell: startup ---------------- */
+
+function initShell() {
+	function armSoundOnce() {
+		SOUND_ARMED = true;
+		document.removeEventListener('pointerdown', armSoundOnce, true);
+		document.removeEventListener('keydown', armSoundOnce, true);
+	}
+	document.addEventListener('pointerdown', armSoundOnce, true);
+	document.addEventListener('keydown', armSoundOnce, true);
+
+	applyWallpaper(getWallpaperId(), false);
+	updateTrayVolume();
+
+	var vol = document.getElementById('tray-volume');
+	if (vol) {
+		vol.addEventListener('click', function (e) {
+			e.preventDefault();
+			e.stopPropagation();
+			closeStartMenuIfOpen();
+			toggleVolumePopover();
+		});
+	}
+
+	var cal = document.getElementById('tray-calendar');
+	if (cal) {
+		cal.addEventListener('click', function (e) {
+			e.preventDefault();
+			closeVolumePopover();
+			closeStartMenuIfOpen();
+			openTagged('datetime', dateTimeWindow);
+		});
+	}
+
+	var clock = document.querySelector('.clock');
+	if (clock) {
+		clock.tabIndex = 0;
+		clock.setAttribute('role', 'button');
+		clock.setAttribute('aria-label', 'Date/Time');
+		clock.addEventListener('click', function () {
+			closeVolumePopover();
+			closeStartMenuIfOpen();
+			openTagged('datetime', dateTimeWindow);
+		});
+		clock.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' || e.key === ' ') {
+				e.preventDefault();
+				openTagged('datetime', dateTimeWindow);
+			}
+		});
+	}
+
+	document.addEventListener('contextmenu', onDesktopContextMenu);
+}
+
+/* ---------------- shell: folders, properties, display, Date/Time ---------------- */
+
+var VOLUME_POP = null;
+
+function folderWindow(name) {
+	var html = '' +
+		'<div class="sunken-panel list short"><div class="folder-empty">' +
+		'<img src="img/icon/directory_closed-0.png" alt="">' +
+		'<p><strong>' + binEscape(name) + '</strong> is empty.</p>' +
+		'</div></div>' +
+		'<p class="fine">0 object(s)</p>';
+	return createWindow({ title: '📁 ' + name, width: 400, height: 270, body: wbody(html, 'pad') });
+}
+
+function openIconProperties(icon) {
+	var old = document.querySelector('.window[data-tag="props"]');
+	if (old) removeWindow(old, 0);
+	var win = iconPropertiesWindow(icon);
+	win.dataset.tag = 'props';
+	center(win, 24, 10);
+}
+
+function iconPropertiesWindow(icon) {
+	var label = icon.querySelector('p');
+	var name = label ? label.textContent : 'Desktop icon';
+	var img = icon.querySelector('img');
+	var src = img ? img.getAttribute('src') : 'img/icon/windows_slanted-1.png';
+	var isBin = icon.dataset.bin === 'recycle';
+	var isFolder = !!icon.dataset.folder;
+	var type = isBin ? 'Recycle Bin' : (isFolder ? 'File Folder' : 'Shortcut');
+	var target = isBin ? 'C:\\RECYCLED' : 'C:\\WINDOWS\\DESKTOP\\' + name + (isFolder ? '' : '.lnk');
+	var size = isBin ? BIN.length + ' item(s)' : (isFolder ? '0 bytes' : '2 KB');
+	var modified = isFolder ? new Date().toLocaleString() : '6/25/1998 10:00:00 AM';
+
+	var html = '' +
+		'<div class="props-head"><img src="' + src + '" alt=""><div><h2>' + binEscape(name) + '</h2><p class="dim">' + type + '</p></div></div>' +
+		'<table class="props-table"><tbody>' +
+		'<tr><td>Type:</td><td>' + type + '</td></tr>' +
+		'<tr><td>Location:</td><td>Desktop</td></tr>' +
+		'<tr><td>Target:</td><td>' + binEscape(target) + '</td></tr>' +
+		'<tr><td>Size:</td><td>' + binEscape(size) + '</td></tr>' +
+		'<tr><td>Modified:</td><td>' + binEscape(modified) + '</td></tr>' +
+		'</tbody></table>' +
+		'<fieldset class="props-attrs"><legend>Attributes</legend>' +
+		'<div class="prop-attr"><span class="prop-check checked"></span>Read-only</div>' +
+		'<div class="prop-attr"><span class="prop-check"></span>Hidden</div>' +
+		'<div class="prop-attr"><span class="prop-check checked"></span>Archive</div>' +
+		'</fieldset>' +
+		'<div class="row-buttons props-actions"><button id="props-ok">OK</button></div>';
+
+	var win = createWindow({ title: '📄 Properties', width: 430, height: 340, body: wbody(html, 'pad') });
+	win.querySelector('#props-ok').onclick = function () { removeWindow(win); };
+	return win;
+}
+
+function displayPropertiesWindow() {
+	var appliedId = getWallpaperId();
+	var currentId = appliedId;
+	var html = '' +
+		'<div class="disp">' +
+		'<div class="disp-preview-wrap"><div class="disp-monitor"><div class="disp-screen wallpaper-teal" id="disp-screen"></div><div class="disp-stand"></div></div><p class="fine" id="disp-meta"></p></div>' +
+		'<div class="disp-controls"><p class="disp-label">Wallpaper</p><div class="disp-list" id="disp-list" role="listbox" aria-label="Wallpaper"></div><p class="fine">Choose a background for the desktop.</p></div>' +
+		'</div>' +
+		'<div class="row-buttons disp-actions"><button id="disp-ok">OK</button><button id="disp-cancel">Cancel</button><button id="disp-apply">Apply</button></div>';
+	var win = createWindow({ title: '🖥 Display Properties', width: 452, height: 330, body: wbody(html, 'pad') });
+	var list = win.querySelector('#disp-list');
+	var screen = win.querySelector('#disp-screen');
+	var applyBtn = win.querySelector('#disp-apply');
+	win.querySelector('#disp-meta').textContent = window.innerWidth + ' × ' + window.innerHeight + ' · True Color (32 bit)';
+
+	WALLPAPERS.forEach(function (w) {
+		var row = document.createElement('button');
+		row.type = 'button';
+		row.className = 'disp-row';
+		row.dataset.id = w.id;
+		row.textContent = w.name;
+		row.setAttribute('role', 'option');
+		row.addEventListener('click', function () {
+			currentId = w.id;
+			paint();
+			sfx('click');
+		});
+		row.addEventListener('dblclick', function () {
+			currentId = w.id;
+			commit();
+			removeWindow(win);
+		});
+		list.appendChild(row);
+	});
+
+	function paint() {
+		WALLPAPERS.forEach(function (w) {
+			var row = list.querySelector('.disp-row[data-id="' + w.id + '"]');
+			if (!row) return;
+			row.classList.toggle('sel', w.id === currentId);
+			row.setAttribute('aria-selected', w.id === currentId ? 'true' : 'false');
+		});
+		var wp = WALLPAPERS.filter(function (w) { return w.id === currentId; })[0] || WALLPAPERS[0];
+		screen.className = 'disp-screen ' + wp.cls;
+		applyBtn.disabled = currentId === appliedId;
+	}
+
+	function commit() {
+		applyWallpaper(currentId, true);
+		appliedId = currentId;
+		paint();
+	}
+
+	win.querySelector('#disp-apply').onclick = function () { commit(); sfx('click'); };
+	win.querySelector('#disp-ok').onclick = function () { commit(); sfx('click'); removeWindow(win); };
+	win.querySelector('#disp-cancel').onclick = function () {
+		applyWallpaper(appliedId, false);
+		removeWindow(win);
+	};
+	paint();
+	return win;
+}
+
+function dateTimeWindow() {
+	var html = '' +
+		'<p class="dt-clock" id="dt-clock" aria-live="off">--:--:--</p>' +
+		'<p class="dt-date" id="dt-date">—</p>' +
+		'<div class="dt-cal">' +
+		'<div class="dt-calhead"><button id="dt-prev" aria-label="Previous month">&#9664;</button><span id="dt-month"></span><button id="dt-next" aria-label="Next month">&#9654;</button></div>' +
+		'<table class="dt-grid"><thead><tr><th>Su</th><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th></tr></thead><tbody id="dt-body"></tbody></table>' +
+		'</div>' +
+		'<div class="dt-foot"><span id="dt-zone"></span><button id="dt-today">Today</button></div>';
+
+	var win = createWindow({ title: '🕒 Date/Time', width: 342, height: 330, body: wbody(html, 'pad') });
+	var clockEl = win.querySelector('#dt-clock');
+	var dateEl = win.querySelector('#dt-date');
+	var monthEl = win.querySelector('#dt-month');
+	var bodyEl = win.querySelector('#dt-body');
+	var view = new Date();
+	view = new Date(view.getFullYear(), view.getMonth(), 1);
+
+	function paintClock() {
+		var now = new Date();
+		clockEl.textContent = now.toLocaleTimeString();
+		dateEl.textContent = now.toLocaleDateString(undefined, {
+			weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+		});
+	}
+
+	function paintCalendar() {
+		monthEl.textContent = view.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+		bodyEl.innerHTML = '';
+		var first = new Date(view.getFullYear(), view.getMonth(), 1);
+		var days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+		var today = new Date();
+		var row = document.createElement('tr');
+		for (var i = 0; i < first.getDay(); i++) row.appendChild(document.createElement('td'));
+		for (var d = 1; d <= days; d++) {
+			if (row.children.length === 7) {
+				bodyEl.appendChild(row);
+				row = document.createElement('tr');
+			}
+			var td = document.createElement('td');
+			td.textContent = d;
+			if (d === today.getDate() && view.getMonth() === today.getMonth() && view.getFullYear() === today.getFullYear()) {
+				td.className = 'today';
+			}
+			row.appendChild(td);
+		}
+		if (row.children.length) {
+			while (row.children.length < 7) row.appendChild(document.createElement('td'));
+			bodyEl.appendChild(row);
+		}
+	}
+
+	win.querySelector('#dt-prev').onclick = function () {
+		view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+		paintCalendar();
+	};
+	win.querySelector('#dt-next').onclick = function () {
+		view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+		paintCalendar();
+	};
+	win.querySelector('#dt-today').onclick = function () {
+		var now = new Date();
+		view = new Date(now.getFullYear(), now.getMonth(), 1);
+		paintCalendar();
+	};
+
+	try {
+		var parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'long' }).formatToParts(new Date());
+		var zone = parts.filter(function (p) { return p.type === 'timeZoneName'; })[0];
+		win.querySelector('#dt-zone').textContent = zone ? zone.value : (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time');
+	} catch (e) {
+		win.querySelector('#dt-zone').textContent = 'Local time';
+	}
+
+	var iv = setInterval(function () {
+		if (!document.body.contains(win)) {
+			clearInterval(iv);
+			return;
+		}
+		paintClock();
+	}, 1000);
+	paintClock();
+	paintCalendar();
+	return win;
+}
+
+function toggleVolumePopover() {
+	if (VOLUME_POP) {
+		closeVolumePopover();
+		return;
+	}
+	var btn = document.getElementById('tray-volume');
+	if (!btn) return;
+
+	var pop = document.createElement('div');
+	pop.className = 'vol-popover';
+	pop.setAttribute('role', 'dialog');
+	pop.setAttribute('aria-label', 'Volume');
+	pop.innerHTML = '' +
+		'<div class="vol-title">Volume</div>' +
+		'<div class="vol-row"><input type="range" id="vol-range" min="0" max="100" step="1" aria-label="Volume"><span id="vol-pct"></span></div>' +
+		'<div class="vol-mute-row"><input type="checkbox" id="vol-mute"><label for="vol-mute">Mute</label></div>';
+	document.body.appendChild(pop);
+
+	var range = pop.querySelector('#vol-range');
+	var pct = pop.querySelector('#vol-pct');
+	var mute = pop.querySelector('#vol-mute');
+	range.value = Math.round(SOUND.volume * 100);
+	pct.textContent = range.value + '%';
+	mute.checked = SOUND.muted;
+
+	var r = btn.getBoundingClientRect();
+	var pw = pop.offsetWidth;
+	var ph = pop.offsetHeight;
+	var left = clamp(r.right - pw, 4, Math.max(4, window.innerWidth - pw - 4));
+	var top = r.top - ph - 6;
+	if (top < 4) top = Math.max(4, r.bottom + 6);
+	pop.style.left = left + 'px';
+	pop.style.top = top + 'px';
+	pop.classList.add('show');
+
+	range.addEventListener('input', function () {
+		SOUND.volume = Number(range.value) / 100;
+		pct.textContent = range.value + '%';
+		saveSoundPrefs();
+		updateTrayVolume();
+		if (!SOUND.muted && SOUND.volume > 0) {
+			clearTimeout(volBeepTimer);
+			volBeepTimer = setTimeout(function () { sfx('click'); }, 90);
+		}
+	});
+	mute.addEventListener('change', function () {
+		SOUND.muted = mute.checked;
+		if (!SOUND.muted && SOUND.volume <= 0) {
+			SOUND.volume = 0.4;
+			range.value = 40;
+			pct.textContent = '40%';
+		}
+		saveSoundPrefs();
+		updateTrayVolume();
+		if (!SOUND.muted) sfx('click');
+	});
+
+	var outside = function (e) {
+		if (pop.contains(e.target) || (e.target.closest && e.target.closest('#tray-volume'))) return;
+		closeVolumePopover();
+	};
+	var keys = function (e) {
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			closeVolumePopover();
+			btn.focus();
+		}
+	};
+	VOLUME_POP = { el: pop, outside: outside, keys: keys };
+	document.addEventListener('mousedown', outside, true);
+	document.addEventListener('keydown', keys, true);
+	window.addEventListener('resize', closeVolumePopover);
+	btn.setAttribute('aria-expanded', 'true');
+	range.focus();
+	sfx('click');
+}
+
 /* ---------------- desktop icons ---------------- */
 
 addIcon(createIcon('notepad_file_gear-0.png', 'skills.txt', startSkills));
@@ -877,13 +1616,15 @@ document.addEventListener('desktop-icon-dropped-on-bin', function (e) {
 	if (e.detail && e.detail.icon) sendIconToBin(e.detail.icon, e.detail.left, e.detail.top);
 });
 
+initShell();
+
 /* ---------------- touch: single tap opens an icon ---------------- */
 (function () {
 	if (!window.matchMedia('(pointer: coarse)').matches) return;
-	document.querySelectorAll('.icon').forEach(function (icon) {
-		icon.addEventListener('click', function () {
-			icon.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-		});
+	document.addEventListener('click', function (e) {
+		var icon = e.target.closest ? e.target.closest('.icon') : null;
+		if (!icon) return;
+		icon.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
 	});
 })();
 

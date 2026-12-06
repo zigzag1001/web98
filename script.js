@@ -6,6 +6,12 @@ var body = document.body;
 let maxz = 50;
 let removing = false;
 
+// Window/shell sounds live in portfolio.js; the engine calls them only if present.
+function playShellSound(name) {
+	if (window.__quietShellSounds) return;
+	if (typeof window.sfx === 'function') window.sfx(name);
+}
+
 // returns window element
 // opts: title, body, width, height, className, closeDelay, canResize, max, maxheight, maxwidth
 function createWindow(opts = {}) {
@@ -147,6 +153,7 @@ function addWindow(win, x = 0, y = 0, mx = 0, my = 0, randomize = true, cascade 
 	taskbar(win, 'add');
 
 	body.appendChild(win);
+	playShellSound('open');
 	var winwidth = win.offsetWidth + parseInt(win.style.margin);
 	var winheight = win.offsetHeight + parseInt(win.style.margin);
 
@@ -268,6 +275,7 @@ function randwin() {
 
 // Fancy window removal
 function removeWindow(win, delay = 1000) {
+	if (!win.classList.contains('randwin')) playShellSound('close');
 	if (win.dataset.aniDelay) {
 		delay = win.dataset.aniDelay;
 	}
@@ -342,14 +350,16 @@ const minAnimation = 'animate__fadeOutDownBig';
 const unminAnimation = 'animate__fadeInUpBig';
 function minimizeWindow(win) {
 	if (win.style.display == 'none') {
+		playShellSound('restore');
 		win.classList.add(unminAnimation);
 		win.style.zIndex = maxz++;
-		win.style.display = 'block';
+		win.style.display = '';
 		setTimeout(() => {
 			win.classList.remove(unminAnimation);
 		}, 500);
 	} else {
 		// win.classList.add('animate__bounceOutDown');
+		playShellSound('min');
 		win.classList.add(minAnimation)
 		setTimeout(() => {
 			win.style.display = 'none';
@@ -363,12 +373,14 @@ function maximizeWindow(win) {
 	const maxWidthStr = 'calc(100% - 6px)';
 	const maxHeightStr = 'calc(100% - 39px)';
 	if (win.style.width == maxWidthStr) {
+		playShellSound('restore');
 		win.style.width = win.dataset.width;
 		win.style.height = win.dataset.height;
 		win.style.left = win.dataset.x;
 		win.style.top = win.dataset.y;
 		win.children[1].style.marginLeft = null;
 	} else {
+		playShellSound('max');
 		win.dataset.width = win.style.width;
 		win.dataset.height = win.style.height;
 		win.dataset.x = win.style.left;
@@ -409,8 +421,10 @@ function clearWins(classname, except = 'norem') {
 }
 
 function closeAll() {
+	window.__quietShellSounds = true;
 	clearWins('window');
 	maxz = 50;
+	setTimeout(function () { window.__quietShellSounds = false; }, 60);
 }
 
 // MOVEABLE WINDOWS
@@ -448,6 +462,7 @@ function handleDragging(item) {
 	let marginLeft = parseInt(item.style.marginLeft.substring(0, item.style.marginLeft.length - 2));
 	let marginTop = parseInt(item.style.marginTop.substring(0, item.style.marginTop.length - 2));
 	item.addEventListener('mousedown', (e) => {
+		if (e.button !== 0) return;
 		item.style.zIndex = maxz++;
 		if (e.target.classList.contains('title-bar-controls')) return;
 		if (allowedDragClasses.some((classname) => e.target.classList.contains(classname))) {
@@ -563,6 +578,7 @@ function desktopSelectSquare() {
 	var desktop = document.querySelector('.desktop');
 	var selectedIcons = [];
 	desktop.addEventListener('mousedown', (e) => {
+		if (e.button !== 0) return;
         toggleStartmenu(true);
 		selectedIcons = [];
 		var icons = document.querySelectorAll('.icon');
@@ -767,7 +783,7 @@ function createIcon(iconPth, title, onclick) {
 	icon.addEventListener('dblclick', function() {
 		// icon.style.background = 'rgba(0, 0, 0, 0.3)';
         icon.style.outline = '2px dotted rgba(0,0,0,0.3)';
-		umami.track(title);
+		if (window.umami) umami.track(title);
 		setTimeout(() => {
 			onclick();
 			// icon.style.background = null;

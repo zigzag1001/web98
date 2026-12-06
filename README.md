@@ -20,6 +20,12 @@ A personal portfolio built on top of [web98](https://github.com/zigzag1001/web98
 The Start menu keeps the upstream layout — New Window, Random Windows, Close All, then the
 portfolio entries — with the original rotated "Windows98" banner.
 
+Right-click the desktop for **Arrange Icons**, **Refresh**, **New Folder** and **Display
+Properties**; right-click any icon for **Open**, **Send to Recycle Bin** and **Properties**.
+The tray speaker opens a volume/mute control for the small synthesized system sounds, and the
+calendar or the clock opens a live **Date/Time** window. Display Properties wallpapers are saved
+per browser with `localStorage`.
+
 The Start menu mirrors these, and every open window gets a taskbar button.
 
 ## Deep links
@@ -46,6 +52,7 @@ Events, all with properties:
 | `outbound` | `url`, `from` (`about`, `contact`, `project:<key>`, `start-menu`) |
 | `easter-egg` | `egg` (`random-windows`, `custom-window`, `recycle-bin`) |
 | `easter-egg-run` | `egg`, plus counts or item names |
+| `desktop-action` | `action` (`arrange-icons`, `line-up-icons`, `refresh`, `new-folder`) |
 
 ## Credits
 

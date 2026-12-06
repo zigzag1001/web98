@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/98.css@0.1.4/build/98.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
   <link rel="stylesheet" href="style.css?nocache=2" />
-  <link rel="stylesheet" href="portfolio.css?nocache=11" />
+  <link rel="stylesheet" href="portfolio.css?nocache=16" />
   <!-- analytics: the tracker installs window.umami itself, so nothing may define it first -->
   <script defer src="https://direct.weekoldroadkill.com/uma-app/script.js"
     data-website-id="386b8a80-d2b9-4a76-9a2b-83cd9a9d82cd"></script>
@@ -34,13 +34,15 @@
     <div class="vertical-line" style="margin-right: 5px;"></div>
     <div class="clock-tray norem">
         <div class="trayicons">
-            <!-- calendar-3.png -->
-            <img src="img/icon/calendar-5.png" title="Calendar"/>
-            <!-- loudspeaker_rays-0.png -->
-            <img src="img/icon/loudspeaker_rays-1.png" title="Sound"/>
+            <button id="tray-calendar" class="trayicon" type="button" title="Date/Time" aria-label="Date/Time">
+                <img src="img/icon/calendar-5.png" alt="" />
+            </button>
+            <button id="tray-volume" class="trayicon" type="button" title="Volume" aria-label="Volume" aria-expanded="false">
+                <img src="img/icon/loudspeaker_rays-1.png" alt="" />
+            </button>
         </div>
         <div class="trayclock">
-            <p class="clock"></p>
+            <p class="clock" title="Date/Time"></p>
         </div>
     </div>
   </div>
@@ -87,7 +89,7 @@
 
 </body>
 
-<script src="script.js?nocache=4"></script>
-<script src="portfolio.js?nocache=14"></script>
+<script src="script.js?nocache=7"></script>
+<script src="portfolio.js?nocache=24"></script>
 
 </html>
