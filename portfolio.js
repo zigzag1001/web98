@@ -8,6 +8,15 @@ const GH = 'https://github.com/zigzag1001';
 const LI = 'https://linkedin.com/in/petersab';
 const SITE = 'https://z.001201.xyz';
 
+/* analytics: every event carries enough context to be useful in the dashboard */
+function track(event, data) {
+	try {
+		if (window.umami && typeof window.umami.track === 'function') {
+			window.umami.track(event, data || {});
+		}
+	} catch (e) { /* analytics must never break the desktop */ }
+}
+
 /* ---------------- content ---------------- */
 
 const PROJECTS = [
@@ -25,7 +34,7 @@ const PROJECTS = [
 		source: 'https://github.com/zigzag1001/LLM-to-TTS',
 		live: null,
 		w: 600,
-		h: 620
+		h: 615
 	},
 	{
 		key: 'poggers',
@@ -55,7 +64,7 @@ const PROJECTS = [
 		blurb: 'An image processor that runs at near-native speed in the browser. Any sorting angle from 0 to 360 degrees, a live luminance histogram, and images that never leave your machine.',
 		hard: 'The work was at the WASM boundary: moving pixel buffers across it without copying them twice, and keeping the filters interactive while the sort runs.',
 		source: 'https://github.com/zigzag1001/pixel-sort-rs',
-		live: null,
+		live: 'https://zigzag1001.github.io/pixel-sort-rs/',
 		w: 600,
 		h: 620
 	},
@@ -71,7 +80,7 @@ const PROJECTS = [
 		blurb: 'A desktop environment rebuilt in the browser: window manager, taskbar, drag and focus, resizable windows, and small apps running client-side. You are looking at it.',
 		hard: 'The joke is the exercise. Rebuilding a 1998 window manager forces you through focus, stacking order, pointer capture, drag maths and per-window state — the problems a modern UI framework hides from you.',
 		source: 'https://github.com/zigzag1001/web98',
-		live: SITE,
+		live: 'https://zigzag1001.github.io/',
 		w: 600,
 		h: 600
 	},
@@ -86,7 +95,7 @@ const PROJECTS = [
 		blurb: 'A tool for applying pixel-sorting-style effects to images and video. Doing the same idea twice in two languages was the point: the Rust version taught me the WASM boundary, the C version taught me how much of the cost is memory layout.',
 		hard: 'Frame buffers, stride arithmetic and a lot of copying.',
 		source: 'https://github.com/zigzag1001/pixelWind/tree/wasm',
-		live: null,
+		live: 'https://zigzag1001.github.io/pixelWind/',
 		w: 520,
 		h: 460
 	},
@@ -167,17 +176,21 @@ function openTagged(tag, build, dx, dy) {
 	if (existing) {
 		if (existing.style.display === 'none') minimizeWindow(existing);
 		existing.style.zIndex = maxz++;
+		track('window-focus', { window: tag });
 		return existing;
 	}
 	var win = build();
 	win.dataset.tag = tag;
+	track('window-open', { window: tag });
 	center(win, dx, dy);
 	return win;
 }
 
 function linkRow(links) {
 	return '<div class="pf-actions">' + links.map(function (l) {
-		return '<a href="' + l.url + '" target="_blank" rel="noopener"><button>' + l.label + '</button></a>';
+		return '<a href="' + l.url + '" target="_blank" rel="noopener"' +
+			' data-outbound="' + l.url + '" data-from="' + (l.from || 'window') + '">' +
+			'<button>' + l.label + '</button></a>';
 	}).join('') + '</div>';
 }
 
@@ -191,24 +204,23 @@ function aboutWindow() {
 		'    <h1>Peter Saburov</h1>' +
 		'    <p class="pf-role">Computer Science · NJIT · May 2027</p>' +
 		'    <p class="pf-role">Newark, New Jersey</p>' +
-		'    <p class="pf-role dim">Available May 2027 · open to relocating</p>' +
 		'  </div>' +
 		'</div>' +
 		'<fieldset><legend>What I do</legend>' +
 		'  <p class="lede">I build tools that make messy systems legible — log parsers, Linux infrastructure, and local AI pipelines that have to run on real hardware.</p>' +
 		'  <p>Nine months at Nokia turning optical transport logs into records, which cut a root-cause workflow by 60%. Four years running a hardened RHEL / arm64 server. A voice-to-voice LLM pipeline with about two seconds of latency.</p>' +
 		'</fieldset>' +
-		'<fieldset><legend>Looking for</legend>' +
+		'<fieldset><legend>What I&rsquo;m good at</legend>' +
 		'  <ul class="tight">' +
-		'    <li><b>Telemetry &amp; log tooling</b> — parsers, pipelines, dashboards that shorten time-to-answer</li>' +
-		'    <li><b>Platform &amp; infrastructure</b> — small team, wide ownership, Linux end to end</li>' +
-		'    <li><b>Applied AI integration</b> — shipping local models inside real products</li>' +
+		'    <li><b>Making machine output legible</b> — regex extractors, schema mapping, the malformed cases nobody documents</li>' +
+		'    <li><b>Keeping Linux running</b> — hardening, deploys, and the debugging that starts at 2am</li>' +
+		'    <li><b>Making local models usable</b> — latency budgets, async plumbing, packaging for the box it has to run on</li>' +
 		'  </ul>' +
 		'</fieldset>' +
-		linkRow([{ label: 'GitHub', url: GH }, { label: 'LinkedIn', url: LI }, { label: 'Website', url: SITE }]) +
+		linkRow([{ label: 'GitHub', url: GH, from: 'about' }, { label: 'LinkedIn', url: LI, from: 'about' }, { label: 'Website', url: SITE, from: 'about' }]) +
 		'<p class="fine">Tip: double-click a desktop icon. Every window drags, resizes and minimizes.</p>';
 
-	return createWindow({ title: 'About Me', width: 560, height: 466, body: wbody(html, 'pad') });
+	return createWindow({ title: 'About Me', width: 560, height: 494, body: wbody(html, 'pad') });
 }
 
 /* ---------------- projects ---------------- */
@@ -234,7 +246,7 @@ function projectsWindow() {
 		'  <span class="fine">.. double-click a row</span>' +
 		'</div>';
 
-	var win = createWindow({ title: 'Projects', width: 620, height: 312, body: wbody(html, 'pad') });
+	var win = createWindow({ title: 'Projects', width: 620, height: 300, body: wbody(html, 'pad') });
 
 	var selected = PROJECTS[0].key;
 	function selectRow(key) {
@@ -263,18 +275,19 @@ function projectWindow(p) {
 			return '<span class="chip">' + s + '</span>';
 		}).join('') + '</p>' +
 		linkRow([
-			{ label: 'Source', url: p.source, show: !!p.source },
-			{ label: 'Live demo', url: p.live, show: !!p.live }
+			{ label: 'Source', url: p.source, show: !!p.source, from: 'project:' + p.key },
+			{ label: 'Live demo', url: p.live, show: !!p.live, from: 'project:' + p.key }
 		].filter(function (l) { return l.show; })) +
 		'<p class="fine">' + p.tagline + '</p>';
 
-	var h = p.image ? p.h : 300;
+	var h = p.image ? p.h : 250;
 	return createWindow({ title: p.name, width: p.w, height: h, body: wbody(html, 'pad') });
 }
 
 function openProject(key) {
 	var p = PROJECTS.filter(function (x) { return x.key === key; })[0];
 	if (!p) return;
+	track('project-open', { project: p.key, name: p.name });
 	openTagged('project:' + p.key, function () { return projectWindow(p); }, 30, 20);
 }
 
@@ -324,7 +337,7 @@ function experienceWindow() {
 		'  </div>' +
 		'</div>';
 
-	return createWindow({ title: 'Experience', width: 620, height: 545, body: wbody(html, 'pad') });
+	return createWindow({ title: 'Experience', width: 620, height: 620, body: wbody(html, 'pad') });
 }
 
 /* ---------------- resume ---------------- */
@@ -385,28 +398,174 @@ function skillsWindow() {
 		'</pre>' +
 		'</div>';
 
-	return createWindow({ title: 'skills.txt - Notepad', width: 560, height: 360, body: wbody(html, 'pad') });
+	return createWindow({ title: 'skills.txt - Notepad', width: 560, height: 384, body: wbody(html, 'pad fill') });
 }
 
 /* ---------------- contact ---------------- */
 
 function contactWindow() {
 	var html = '' +
-		'<p class="lede">Looking for a Summer 2027 co-op or new-grad role on a team that owns its systems end to end. Available from May 2027.</p>' +
+		'<p class="lede">Newark, New Jersey. Most of what I build is on GitHub — the rest is open on this desktop.</p>' +
 		'<div class="contact">' +
 		'  <div class="contact-links">' +
-		'    <a href="' + GH + '" target="_blank" rel="noopener"><button class="wide">GitHub — zigzag1001</button></a>' +
-		'    <a href="' + LI + '" target="_blank" rel="noopener"><button class="wide">LinkedIn — in/petersab</button></a>' +
-		'    <a href="' + SITE + '" target="_blank" rel="noopener"><button class="wide">Website — z.001201.xyz</button></a>' +
+		'    <a href="' + GH + '" target="_blank" rel="noopener" data-outbound="' + GH + '" data-from="contact"><button class="wide">GitHub — zigzag1001</button></a>' +
+		'    <a href="' + LI + '" target="_blank" rel="noopener" data-outbound="' + LI + '" data-from="contact"><button class="wide">LinkedIn — in/petersab</button></a>' +
+		'    <a href="' + SITE + '" target="_blank" rel="noopener" data-outbound="' + SITE + '" data-from="contact"><button class="wide">Website — z.001201.xyz</button></a>' +
 		'  </div>' +
 		'  <div class="contact-qr">' +
 		'    <img src="img/projects/qr.png" alt="QR code for z.001201.xyz">' +
 		'    <p class="fine">scan for the site</p>' +
 		'  </div>' +
 		'</div>' +
-		'<p class="fine">Best reached through LinkedIn. Résumés on request. Open to relocating — available May 2027.</p>';
+		'<p class="fine">Best reached through LinkedIn.</p>';
 
-	return createWindow({ title: 'Contact', width: 480, height: 278, body: wbody(html, 'pad') });
+	return createWindow({ title: 'Contact', width: 480, height: 262, body: wbody(html, 'pad') });
+}
+
+
+/* ---------------- easter eggs ---------------- */
+
+/* classic: ask for a number, fill the desktop with throwaway windows */
+function randomWindowControl() {
+	var body = wbody('' +
+		'<p>How many windows?</p>' +
+		'<div class="row-inline">' +
+		'  <input id="rw-count" type="number" value="40" min="1" max="400">' +
+		'  <button id="rw-go">OK</button>' +
+		'</div>' +
+		'<p class="fine">Click a window to make it disappear. Closing this one releases the horde.</p>', 'pad');
+
+	var win = createWindow({ title: 'Random Windows', width: 300, height: 150, body: body });
+	track('easter-egg', { egg: 'random-windows' });
+
+	win.querySelector('#rw-go').onclick = function () {
+		var n = parseInt(win.querySelector('#rw-count').value, 10);
+		if (isNaN(n) || n < 1) n = 1;
+		winnum = Math.min(n, 400);
+		track('easter-egg-run', { egg: 'random-windows', windows: winnum });
+		win.querySelector('.window-body').innerHTML = '<p>Releasing ' + winnum + ' windows…</p>';
+		fillRandWin();
+	};
+	return win;
+}
+
+/* classic: make your own window */
+function customWindowControl() {
+	var body = wbody('' +
+		'<div class="row-inline column">' +
+		'  <input id="cw-title" placeholder="Window title">' +
+		'  <textarea id="cw-body" rows="4" placeholder="Window body"></textarea>' +
+		'  <button id="cw-go">Create</button>' +
+		'</div>', 'pad');
+
+	var win = createWindow({ title: 'New Window', width: 320, height: 250, body: body });
+	track('easter-egg', { egg: 'custom-window' });
+
+	win.querySelector('#cw-go').onclick = function () {
+		var t = win.querySelector('#cw-title').value || 'Untitled';
+		var b = win.querySelector('#cw-body').value || 'You left this blank.';
+		var made = createWindow({ title: t, width: 320, height: 200, body: wbody('<p>' + b.replace(/</g, '&lt;') + '</p>', 'pad') });
+		made.dataset.tag = 'custom:' + Date.now();
+		place(made, 80 + Math.random() * Math.max(20, innerWidth - 420), 80 + Math.random() * Math.max(20, innerHeight - 320));
+		track('easter-egg-run', { egg: 'custom-window' });
+		removeWindow(win);
+	};
+	return win;
+}
+
+/* the bin of things that did not survive */
+var DELETED = [
+	{ name: 'poggersbot_v1.py', note: 'One file, 900 lines, no database. Served its purpose until it did not.' },
+	{ name: 'llm_pipeline_sync.py', note: 'The nine-second version. Kept as a reminder that the first design was correct and slow.' },
+	{ name: 'notes_to_self.txt', note: '"just rewrite it in rust" — 2023. It was not just a rewrite.' },
+	{ name: 'webxp_branch/', note: 'An entire Windows XP fork, abandoned at the taskbar.' },
+	{ name: 'final_final_v2.html', note: 'We do not talk about this one.' }
+];
+
+function recycleBinWindow() {
+	var rows = DELETED.map(function (d, i) {
+		return '<tr data-i="' + i + '" class="prow"><td>' + d.name + '</td></tr>';
+	}).join('');
+
+	var html = '' +
+		'<p class="lede">Things that were deleted on purpose, and one that was not.</p>' +
+		'<div class="sunken-panel list short"><table class="filelist"><tbody>' + rows + '</tbody></table></div>' +
+		'<p id="bin-note" class="fine">Select an item.</p>' +
+		'<div class="row-buttons"><button id="bin-restore">Restore</button><button id="bin-empty">Empty Bin</button></div>';
+
+	var win = createWindow({ title: 'Recycle Bin', width: 460, height: 300, body: wbody(html, 'pad') });
+	track('easter-egg', { egg: 'recycle-bin' });
+
+	var sel = 0;
+	function paint() {
+		win.querySelectorAll('.prow').forEach(function (tr, i) { tr.classList.toggle('sel', i === sel); });
+		win.querySelector('#bin-note').textContent = DELETED[sel].note;
+	}
+	win.querySelectorAll('.prow').forEach(function (tr) {
+		tr.addEventListener('click', function () { sel = +tr.dataset.i; paint(); });
+	});
+	win.querySelector('#bin-restore').onclick = function () {
+		track('easter-egg-run', { egg: 'recycle-bin-restore', item: DELETED[sel].name });
+		openProject('poggers');
+	};
+	win.querySelector('#bin-empty').onclick = function () {
+		track('easter-egg-run', { egg: 'recycle-bin-empty' });
+		win.querySelector('#bin-note').textContent = 'The bin is empty. It feels lighter in here.';
+		win.querySelectorAll('.prow').forEach(function (tr, i) {
+			setTimeout(function () { tr.style.opacity = 0; }, i * 120);
+		});
+	};
+	paint();
+	return win;
+}
+
+/* one place to find the toys */
+function funStuffWindow() {
+	var html = '' +
+		'<p class="lede">Toys that came with the desktop. Nothing here is part of the portfolio, which is rather the point.</p>' +
+		'<div class="row-buttons column-buttons">' +
+		'  <button id="fun-random">💥 Random Windows</button>' +
+		'  <button id="fun-custom">📁 New Window</button>' +
+		'  <button id="fun-bin">🗑 Recycle Bin</button>' +
+		'</div>' +
+		'<p class="fine">Try the Konami code on the desktop, or open the Recycle Bin and press Empty Bin.</p>';
+
+	var win = createWindow({ title: 'Fun Stuff', width: 340, height: 246, body: wbody(html, 'pad') });
+	win.querySelector('#fun-random').onclick = function () { removeWindow(win); setTimeout(startRandomWindows, 260); };
+	win.querySelector('#fun-custom').onclick = function () { removeWindow(win); setTimeout(startCustomWindow, 260); };
+	win.querySelector('#fun-bin').onclick = function () { removeWindow(win); setTimeout(function () { openTagged('recycle', recycleBinWindow); }, 260); };
+	return win;
+}
+
+function startFunStuff() { openTagged('fun', funStuffWindow, 70, 45); }
+
+/* konami code */
+var KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+var konamiIndex = 0;
+
+document.addEventListener('keydown', function (e) {
+	var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+	if (key === KONAMI[konamiIndex]) {
+		konamiIndex++;
+		if (konamiIndex === KONAMI.length) {
+			konamiIndex = 0;
+			showCheatWindow();
+		}
+	} else {
+		konamiIndex = (key === KONAMI[0]) ? 1 : 0;
+	}
+});
+
+function showCheatWindow() {
+	track('easter-egg', { egg: 'konami' });
+	var html = '' +
+		'<p class="lede">↑ ↑ ↓ ↓ ← → ← → B A</p>' +
+		'<p>Thirty lives added. Nobody is going to take them away from you.</p>' +
+		'<p class="fine">There is a second one hidden in here for people who read READMEs.</p>';
+	var win = createWindow({ title: 'Cheat Mode', width: 340, height: 168, body: wbody(html, 'pad') });
+	win.dataset.tag = 'cheat';
+	center(win, 40, 30);
+	win.classList.add('animate__bounce');
 }
 
 /* ---------------- launchers ---------------- */
@@ -417,18 +576,30 @@ function startExperience() { openTagged('experience', experienceWindow, 12, 6); 
 function startResume() { openTagged('resume', resumeWindow, 30, 18); }
 function startSkills() { openTagged('skills', skillsWindow, 40, 30); }
 function startContact() { openTagged('contact', contactWindow, -20, 10); }
-function startLink(url) { window.open(url, '_blank', 'noopener'); }
+function startRandomWindows() { openTagged('random', randomWindowControl, 60, 40); }
+function startCustomWindow() { openTagged('custom', customWindowControl, 80, 50); }
+function startLink(url) {
+	track('outbound', { url: url, from: 'start-menu' });
+	window.open(url, '_blank', 'noopener');
+}
+
+/* ---------------- outbound link tracking ---------------- */
+document.addEventListener('click', function (e) {
+	var link = e.target.closest ? e.target.closest('[data-outbound]') : null;
+	if (!link) return;
+	track('outbound', { url: link.dataset.outbound, from: link.dataset.from || 'unknown' });
+});
 
 /* ---------------- desktop icons ---------------- */
 
-addIcon(createIcon('computer_explorer_cool-0.png', 'My Computer', startSkills));
+addIcon(createIcon('notepad_file_gear-0.png', 'skills.txt', startSkills));
 addIcon(createIcon('address_book_user.png', 'About Me', startAbout));
 addIcon(createIcon('directory_folder_options-0.png', 'Projects', startProjects));
 addIcon(createIcon('briefcase-0.png', 'Experience', startExperience));
 addIcon(createIcon('notepad_file-0.png', 'Résumé', startResume));
 addIcon(createIcon('address_book-0.png', 'Contact', startContact));
 addIcon(createIcon('entire_network_globe-0.png', 'GitHub', function () { startLink(GH); }));
-addIcon(createIcon('msg_error-0.png', 'Close All', closeAll));
+addIcon(createIcon('recycle_bin_empty_2k-0.png', 'Recycle Bin', function () { openTagged('recycle', recycleBinWindow); }));
 
 /* ---------------- touch: single tap opens an icon ---------------- */
 (function () {

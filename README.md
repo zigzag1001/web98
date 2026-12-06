@@ -17,16 +17,41 @@ A personal portfolio built on top of [web98](https://github.com/zigzag1001/web98
 | Résumé | Paper window | the resume as a document |
 | Contact | Contact card | GitHub, LinkedIn, website, QR code |
 | GitHub | github.com/zigzag1001 | — |
-| Close All | — | clears the desktop |
+| Recycle Bin | Bin window | deleted projects, with an Empty Bin button |
+
+Close All lives in the Start menu. `Fun Stuff` in the Start menu holds the toys.
 
 The Start menu mirrors these, and every open window gets a taskbar button.
+
+## Easter eggs
+
+- **Fun Stuff** (Start menu): Random Windows, New Window, Recycle Bin.
+- **Konami code** anywhere on the desktop: ↑ ↑ ↓ ↓ ← → ← → B A.
+- **Recycle Bin → Empty Bin** does what it says.
+- The Random Windows counter is capped at 400, because someone will type 400.
+
+## Analytics
+
+Umami is loaded from the existing self-hosted instance. The shim in `<head>` keeps the desktop
+working when the script is blocked. Events, all with properties:
+
+| Event | Properties |
+| --- | --- |
+| `window-open` / `window-focus` | `window` (tag, e.g. `projects`, `project:llm`) |
+| `project-open` | `project`, `name` |
+| `outbound` | `url`, `from` (`about`, `contact`, `project:<key>`, `start-menu`) |
+| `easter-egg` | `egg` (`random-windows`, `custom-window`, `recycle-bin`, `konami`) |
+| `easter-egg-run` | `egg`, plus counts or item names |
 
 ## Changes from upstream web98
 
 - `hardcoded.js` (the upstream demo profiles, `zigzag1001` and `weekOldRoadkill`) is replaced by `portfolio.js`, which holds all the content and the window builders.
 - `portfolio.css` adds content styles plus the custom Start button and side banner.
 - Desktop icons are now created in `portfolio.js`; the two demo icons that `script.js` created on load were removed.
-- Removed the third-party analytics script and the hot-linked Start button image (rebuilt from a local icon).
+- Rebuilt the Start button as CSS bevel plus a local flag icon (the upstream hot-linked a DeviantArt bitmap).
+- Removed the two demo desktop icons that `script.js` created on load; icons live in `portfolio.js`.
+- Live demo links point at `zigzag1001.github.io` (the z.001201.xyz redirect target) instead of the old paths.
+- Window bodies are flex columns so content cannot spill outside the frame; the skills Notepad scrolls inside its own border.
 - Added a viewport meta tag, tap-to-open on touch devices, and window sizing that fits small screens.
 - URL parameters: `?blank` opens the desktop with no windows (useful for screenshots). No other parameters are used.
 
