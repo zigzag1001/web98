@@ -449,7 +449,7 @@ function contactWindow() {
 
 /* ---------------- easter eggs (from the upstream build) ---------------- */
 
-// random winow creation controller
+// random window creation controller
 function randomWinodws() {
 	var windowbody = document.createElement('div');
 	windowbody.className = 'window-body';
@@ -532,7 +532,7 @@ function customWin() {
 		});
 		div.classList.add('customwin');
 		addWindow(div);
-		if (window.umami) umami.track('customwin');
+		track('customwin');
 	}
 
 	var custom = createWindow({ body: windowbody, title: 'Create Custom Window' })
@@ -578,6 +578,14 @@ function updateBinIcon() {
 	bin.title = count ? 'Recycle Bin (' + count + ' deleted shortcut' + (count === 1 ? '' : 's') + ')' : 'Recycle Bin';
 }
 
+/* the little gulp the bin plays when something lands in it */
+function binGulp() {
+	var bin = document.querySelector('.icon[data-bin="recycle"]');
+	if (!bin) return;
+	bin.classList.add('bin-gulp');
+	setTimeout(function () { bin.classList.remove('bin-gulp'); }, 450);
+}
+
 function iconSlotFree(left, top, icon) {
 	var w = icon.offsetWidth;
 	var h = icon.offsetHeight;
@@ -599,19 +607,19 @@ function iconSlotFree(left, top, icon) {
 function placeRestoredIcon(icon, left, top) {
 	var x = parseInt(left, 10);
 	var y = parseInt(top, 10);
-	if (isNaN(x)) x = 3;
+	if (isNaN(x)) x = ICON_GRID_LEFT;
 	if (isNaN(y)) y = 0;
 	icon.style.left = x + 'px';
 	icon.style.top = y + 'px';
 	document.querySelector('.desktop').appendChild(icon);
 	if (iconSlotFree(x, y, icon)) return;
 
-	var stepX = 90;
-	var stepY = icon.offsetHeight + 16;
-	var maxY = window.innerHeight - document.querySelector('.taskbar').offsetHeight - icon.offsetHeight - 16;
+	var stepX = ICON_GRID_X;
+	var stepY = icon.offsetHeight + ICON_GRID_PAD;
+	var maxY = window.innerHeight - document.querySelector('.taskbar').offsetHeight - icon.offsetHeight - ICON_GRID_PAD;
 	for (var col = 0; col < 24; col++) {
 		for (var row = 0; row <= maxY; row += stepY) {
-			var nx = 3 + col * stepX;
+			var nx = ICON_GRID_LEFT + col * stepX;
 			if (iconSlotFree(nx, row, icon)) {
 				icon.style.left = nx + 'px';
 				icon.style.top = row + 'px';
@@ -647,11 +655,7 @@ function sendIconToBin(icon, homeLeft, homeTop) {
 		entry.timer = 0;
 	}, 240);
 
-	var bin = document.querySelector('.icon[data-bin="recycle"]');
-	if (bin) {
-		bin.classList.add('bin-gulp');
-		setTimeout(function () { bin.classList.remove('bin-gulp'); }, 450);
-	}
+	binGulp();
 	updateBinIcon();
 	refreshBinWindow(entry.id);
 }
@@ -1105,10 +1109,10 @@ function layoutDesktopIcons(icons) {
 	var desktop = document.querySelector('.desktop');
 	if (!desktop || !icons.length) return;
 	desktop.classList.add('arranging');
-	var stepY = icons[0].offsetHeight + 16;
+	var stepY = icons[0].offsetHeight + ICON_GRID_PAD;
 	var screenHeight = window.innerHeight - document.querySelector('.taskbar').offsetHeight;
-	var maxY = screenHeight - (icons[0].offsetHeight + 16) * 2;
-	var x = 3;
+	var maxY = screenHeight - (icons[0].offsetHeight + ICON_GRID_PAD) * 2;
+	var x = ICON_GRID_LEFT;
 	var y = 0;
 	icons.forEach(function (icon) {
 		icon.style.left = x + 'px';
@@ -1117,7 +1121,7 @@ function layoutDesktopIcons(icons) {
 			y += stepY;
 		} else {
 			y = 0;
-			x += 90;
+			x += ICON_GRID_X;
 		}
 	});
 	setTimeout(function () { desktop.classList.remove('arranging'); }, 260);
@@ -1184,13 +1188,9 @@ function emptyBinFromDesktop() {
 	if (!BIN.length) return;
 	BIN.length = 0;
 	updateBinIcon();
+	binGulp();
 	sfx('bin');
 	track('easter-egg-run', { egg: 'recycle-bin-empty' });
-	var bin = document.querySelector('.icon[data-bin="recycle"]');
-	if (bin) {
-		bin.classList.add('bin-gulp');
-		setTimeout(function () { bin.classList.remove('bin-gulp'); }, 450);
-	}
 }
 
 function restoreAllBinIcons() {

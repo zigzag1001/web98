@@ -19,18 +19,6 @@
 	--animate-duration: 0.5s;
 }
 
-.mainwin {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 97%;
-	/* display: flex; */
-	/* flex-direction: row; */
-	/* justify-content: center; */
-	/* align-items: center; */
-}
-
 .desktop {
 	position: fixed;
 	top: 0;
@@ -202,53 +190,8 @@
 	font-size: 1.8em;
 }
 
-.profileImgContainer {
-	width: 100%;
-	text-align: center;
-}
-
-.profileImgContainer img {
-	width: 230px;
-	border-style: inset;
-	border-color: lightgray;
-}
-
-.profileLinkContainer {
-    overflow-y: auto;
-    scrollbar-width: none;
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column-reverse;
-}
-
-.window-body.profile {
-	height: 93%;
-	display: flex;
-	flex-direction: column;
-}
-
-.profile button {
-	width: 100%;
-	font-weight: bold;
-	padding-top: 7px;
-	padding-bottom: 7px;
-}
-
 .title-bar-controls button[aria-label="Close"] {
 	margin-left: 0px;
-}
-
-.drag-corner {
-	position: absolute;
-	bottom: 0;
-	right: 0;
-	width: 8px;
-	height: 8px;
-	cursor: se-resize;
-	user-select: none;
-	/* background-image: url(/img/corner.png); */
-	background-image: url(./img/corner.svg);
-	background-size: contain;
 }
 
 .resizer {
@@ -365,10 +308,3 @@ iframe {
 	margin-left: -16px;
 }
 
-.imgviewer_img {
-	width: calc(100% - 29px);
-	height: calc(100% - 44px);
-	position: absolute;
-	border-style: inset;
-	border-color: lightgray;
-}

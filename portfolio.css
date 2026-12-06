@@ -259,14 +259,11 @@ button,
 	color: #555;
 }
 
-fieldset {
-	margin: 8px 0;
-}
-
 /* the UA draws the fieldset border straight through an enlarged legend, so the
    label is lifted onto the edge and given the window colour to sit on */
 fieldset {
 	position: relative;
+	margin: 8px 0;
 	padding-top: 15px;
 }
 
@@ -582,9 +579,6 @@ table.filelist td {
 .notepad pre {
 	min-width: 100%;
 	box-sizing: border-box;
-}
-
-.notepad pre {
 	margin: 0;
 	padding: 8px 10px;
 	font-family: "Lucida Console", Consolas, monospace;

@@ -6,6 +6,11 @@ var body = document.body;
 let maxz = 50;
 let removing = false;
 
+// desktop icon grid: column pitch, row gap, and the first column's left edge
+var ICON_GRID_X = 90;
+var ICON_GRID_PAD = 16;
+var ICON_GRID_LEFT = 3;
+
 // Window/shell sounds live in portfolio.js; the engine calls them only if present.
 function playShellSound(name) {
 	if (window.__quietShellSounds) return;
@@ -13,7 +18,7 @@ function playShellSound(name) {
 }
 
 // returns window element
-// opts: title, body, width, height, className, closeDelay, canResize, max, maxheight, maxwidth
+// opts: title, body, width, height, className, closeDelay, canResize, max
 function createWindow(opts = {}) {
 	var window_ = document.createElement('div');
 	if (opts.className) {
@@ -25,7 +30,7 @@ function createWindow(opts = {}) {
 	var titlebar = window_.appendChild(document.createElement('div'));
 	titlebar.className = 'title-bar';
 	titlebar.addEventListener('dblclick', () => {
-		umami.track('maximizeWindow');
+		track('maximizeWindow');
 		maximizeWindow(window_);
 	});
 
@@ -46,11 +51,11 @@ function createWindow(opts = {}) {
 	maxbutton.ariaLabel = 'Maximize';
 	closebutton.ariaLabel = 'Close';
 	minbutton.onclick = function() {
-		umami.track('minimizeWindow');
+		track('minimizeWindow');
 		minimizeWindow(window_);
 	}
 	maxbutton.onclick = function() {
-		umami.track('maximizeWindow');
+		track('maximizeWindow');
 		maximizeWindow(window_);
 	}
 	if (opts.closeDelay != undefined) {
@@ -70,12 +75,6 @@ function createWindow(opts = {}) {
 		window_.appendChild(simplebody);
 	}
 
-	// if (opts.canResize != false) {
-	// 	var dragcorner = document.createElement('div');
-	// 	dragcorner.className = 'drag-corner';
-	// 	window_.children[1].appendChild(dragcorner);
-	// 	handleResizing(dragcorner);
-	// }
 	if (opts.canResize != false) {
 		const sides = [
 			{ cls: 'r-n', cursor: 'n-resize' },
@@ -96,13 +95,6 @@ function createWindow(opts = {}) {
 		});
 	}
 
-    // if (opts.width == undefined || opts.maxwidth < opts.width) {
-    //     opts.width = opts.maxwidth;
-    // }
-    // if (opts.height == undefined || opts.maxheight < opts.height) {
-    //     opts.height = opts.maxheight;
-    // }
-
 	if (opts.width) {
 		window_.style.width = opts.width + 'px';
 	} else {
@@ -111,13 +103,6 @@ function createWindow(opts = {}) {
 	if (opts.height) {
 		window_.style.height = opts.height + 'px';
 	}
-
-    if (opts.maxwidth) {
-        window_.style.maxWidth = opts.maxwidth + 'px';
-    }
-    if (opts.maxheight) {
-        window_.style.maxHeight = opts.maxheight + 'px';
-    }
 
 	window_.dataset.minWidth = window_.style.width;
 	window_.dataset.minHeight = window_.style.height;
@@ -173,11 +158,9 @@ function addWindow(win, x = 0, y = 0, mx = 0, my = 0, randomize = true, cascade 
 	}
 
     if (cascade) {
-        // console.log('cascade', stackLength, cascadeX, cascadeY, mx, my);
         if (stackLength >= maxCascade) {
             resetCascade();
         } else if (x - cascadeX + cascadeOffsset > mx || y - cascadeY + cascadeOffsset > my) {
-            console.log(cascadeX, cascadeY, mx, my);
             resetCascade();
         }
     }
@@ -190,17 +173,6 @@ function addWindow(win, x = 0, y = 0, mx = 0, my = 0, randomize = true, cascade 
         if (cascade) {
             cascadeX = x;
             cascadeY = y;
-        }
-
-    } else {
-
-        // x = Math.min(x, mx);
-        // y = Math.min(y, my);
-        if (x > mx) {
-            console.log('Adjusting x from', x, 'to', mx);
-        }
-        if (y > my) {
-            console.log('Adjusting y from', y, 'to', my);
         }
 
     }
@@ -216,7 +188,6 @@ function addWindow(win, x = 0, y = 0, mx = 0, my = 0, randomize = true, cascade 
 
 
 	win.style.zIndex = maxz++;
-    console.log('Adding window at', x, y);
 	win.style.left = x + 'px';
 	win.style.top = y + 'px';
 
@@ -260,7 +231,6 @@ function randwin() {
 	div.classList.add('randwin');
 
 	div.onmouseover = function() {
-		// closeCurrentWindow(div);
 		div.onmouseover = null;
 		count--;
 		removeWindow(div);
@@ -313,7 +283,7 @@ function taskbar(win, action) {
 		taskbarbutton.className = 'taskbar-button animate__animated';
 		taskbarbutton.textContent = winname;
 		taskbarbutton.onclick = function() {
-			umami.track('taskbarButton');
+			track('taskbarButton');
 
 			taskbarbutton.classList.add(taskbarButtAnim);
 			setTimeout(() => {
@@ -358,7 +328,6 @@ function minimizeWindow(win) {
 			win.classList.remove(unminAnimation);
 		}, 500);
 	} else {
-		// win.classList.add('animate__bounceOutDown');
 		playShellSound('min');
 		win.classList.add(minAnimation)
 		setTimeout(() => {
@@ -395,7 +364,7 @@ function maximizeWindow(win) {
 
 // fill the screen with random windows
 function fillRandWin() {
-	umami.track('fillRandWin');
+	track('fillRandWin');
 	if (removing) return;
 	const interval = setInterval(() => {
 		randwin();
@@ -467,7 +436,6 @@ function handleDragging(item) {
 		if (e.target.classList.contains('title-bar-controls')) return;
 		if (allowedDragClasses.some((classname) => e.target.classList.contains(classname))) {
 			e.preventDefault();
-			// let margin = parseInt(item.style.margin.substring(0, item.style.margin.length - 2));
 			offsetX = e.clientX + marginLeft - item.getBoundingClientRect().left;
 			offsetY = e.clientY + marginTop - item.getBoundingClientRect().top;
 			isDragging = true;
@@ -522,13 +490,13 @@ function handleDragging(item) {
 		}
 		// snap icon to grid
 		if (isIcon && iconUpdate) {
-			const grid = 90;
+			var grid = ICON_GRID_X;
 			var x = Math.round(parseInt(item.style.left) / grid) * grid;
 			var y = Math.round(parseInt(item.style.top) / grid) * grid;
 			var good = true;
 			document.querySelectorAll('.icon').forEach((icon) => {
 				if (icon == item) return;
-				var iconx = parseInt(icon.style.left) - 3;
+				var iconx = parseInt(icon.style.left) - ICON_GRID_LEFT;
 				var icony = parseInt(icon.style.top);
 				if (x == iconx && y == icony) {
 					good = false;
@@ -537,9 +505,9 @@ function handleDragging(item) {
 			});
 
 			if (good || lastX == undefined) {
-				item.style.left = (x + 3) + 'px';
+				item.style.left = (x + ICON_GRID_LEFT) + 'px';
 				item.style.top = y + 'px';
-				lastX = x + 3;
+				lastX = x + ICON_GRID_LEFT;
 				lastY = y;
 			} else {
 				item.style.left = lastX + 'px';
@@ -549,9 +517,6 @@ function handleDragging(item) {
 		}
 	});
 }
-
-let items = document.querySelectorAll('.mainwin .window');
-items.forEach(handleDragging);
 
 // ---------
 
@@ -566,7 +531,7 @@ function toggleStartmenu(forceClose = false) {
 			startmenu.style.zIndex = 0;
 		}, 200);
 	} else {
-		umami.track('startmenu');
+		track('startmenu');
 		startmenu.classList.add('animate__slideInUp');
 		startmenu.style.display = 'block';
 		startmenu.style.zIndex = maxz++;
@@ -576,67 +541,59 @@ function toggleStartmenu(forceClose = false) {
 
 function desktopSelectSquare() {
 	var desktop = document.querySelector('.desktop');
-	var selectedIcons = [];
-	desktop.addEventListener('mousedown', (e) => {
+	desktop.addEventListener('mousedown', function (e) {
 		if (e.button !== 0) return;
-        toggleStartmenu(true);
-		selectedIcons = [];
+		toggleStartmenu(true);
 		var icons = document.querySelectorAll('.icon');
 		if (e.target.classList.contains('icon') || e.target.classList.contains('iconimg')) return;
-		let x = e.clientX;
-		let y = e.clientY;
-		let square = document.createElement('div');
+		var x = e.clientX;
+		var y = e.clientY;
+		var square = document.createElement('div');
 		square.className = 'square';
 		square.style.left = x + 'px';
 		square.style.top = y + 'px';
 		desktop.appendChild(square);
-		umami.track('desktopSelectSquare');
+		track('desktopSelectSquare');
 
-        // disable pointer events on windows
-        document.querySelectorAll('.window').forEach((win) => {
-            win.style.pointerEvents = 'none';
-        });
+		// disable pointer events on windows while the marquee is up
+		document.querySelectorAll('.window').forEach(function (win) {
+			win.style.pointerEvents = 'none';
+		});
 
-		desktop.addEventListener('mousemove', (e) => {
-			let width = e.clientX - x;
-			let height = e.clientY - y;
+		function onMove(ev) {
+			var width = ev.clientX - x;
+			var height = ev.clientY - y;
 			if (width < 0) {
-				square.style.left = e.clientX + 'px';
+				square.style.left = ev.clientX + 'px';
 				width = -width;
 			}
 			if (height < 0) {
-				square.style.top = e.clientY + 'px';
+				square.style.top = ev.clientY + 'px';
 				height = -height;
 			}
 			square.style.width = width + 'px';
 			square.style.height = height + 'px';
-			icons.forEach((icon) => {
+			var box = square.getBoundingClientRect();
+			icons.forEach(function (icon) {
 				if (icon.style.display == 'none') return;
-				if (icon.getBoundingClientRect().left < square.getBoundingClientRect().right &&
-					icon.getBoundingClientRect().right > square.getBoundingClientRect().left &&
-					icon.getBoundingClientRect().top < square.getBoundingClientRect().bottom &&
-					icon.getBoundingClientRect().bottom > square.getBoundingClientRect().top) {
-					icon.style.background = 'rgba(0, 0, 0, 0.1)';
-                    icon.style.outline = '2px dotted rgba(0,0,0,0.3)';
-					selectedIcons.push(icon);
-				} else {
-                    icon.style.outline = null;
-					icon.style.background = null;
-					selectedIcons = selectedIcons.filter((selectedIcon) => selectedIcon != icon);
-				}
+				var r = icon.getBoundingClientRect();
+				var hit = r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top;
+				icon.style.background = hit ? 'rgba(0, 0, 0, 0.1)' : null;
+				icon.style.outline = hit ? '2px dotted rgba(0,0,0,0.3)' : null;
 			});
-		});
-		desktop.addEventListener('mouseup', () => {
+		}
+
+		function onUp() {
 			square.remove();
+			document.querySelectorAll('.window').forEach(function (win) {
+				win.style.pointerEvents = '';
+			});
+			desktop.removeEventListener('mousemove', onMove);
+			desktop.removeEventListener('mouseup', onUp);
+		}
 
-            // re-enable pointer events on windows
-            document.querySelectorAll('.window').forEach((win) => {
-                win.style.pointerEvents = '';
-            });
-
-			desktop.removeEventListener('mousemove', () => { });
-			desktop.removeEventListener('mouseup', () => { });
-		});
+		desktop.addEventListener('mousemove', onMove);
+		desktop.addEventListener('mouseup', onUp);
 	});
 }
 desktopSelectSquare();
@@ -766,12 +723,6 @@ function simpleIframe(src, opts = {}) {
 	});
 	c.dataset.aniDelay = 1;
 
-    // TODO: testing to get title from iframe
-    iframe.onload = function() {
-        const iframeTitle = iframe.contentDocument.title;
-        console.log('Iframe title:', iframeTitle);
-    };
-
 	return c;
 }
 
@@ -781,13 +732,11 @@ function createIcon(iconPth, title, onclick) {
 	var icon = document.createElement('div');
 	icon.className = 'icon';
 	icon.addEventListener('dblclick', function() {
-		// icon.style.background = 'rgba(0, 0, 0, 0.3)';
-        icon.style.outline = '2px dotted rgba(0,0,0,0.3)';
-		if (window.umami) umami.track(title);
+		icon.style.outline = '2px dotted rgba(0,0,0,0.3)';
+		track(title);
 		setTimeout(() => {
 			onclick();
-			// icon.style.background = null;
-            icon.style.outline = null;
+			icon.style.outline = null;
 		}, 80);
 	});
 	icon.style.margin = '16px';
@@ -809,7 +758,7 @@ function createIcon(iconPth, title, onclick) {
 	return icon;
 }
 
-var iconx = 3;
+var iconx = ICON_GRID_LEFT;
 var icony = 0;
 function addIcon(icon) {
 	icon.style.left = iconx + 'px';
@@ -818,13 +767,12 @@ function addIcon(icon) {
 	var iconheight = icon.offsetHeight;
     var taskbarHeight = document.querySelector('.taskbar').offsetHeight;
     var screenHeight = window.innerHeight - taskbarHeight;
-    var maxHeight = screenHeight - (iconheight + 16)*2;
-    icon.dataset.test = icony + ' ' + maxHeight;
-	if (icony < maxHeight) {
-		icony += iconheight + 16;
+    var maxHeight = screenHeight - (iconheight + ICON_GRID_PAD) * 2;
+    if (icony < maxHeight) {
+		icony += iconheight + ICON_GRID_PAD;
 	} else {
 		icony = 0;
-		iconx += 90;
+		iconx += ICON_GRID_X;
 	}
 }
 
