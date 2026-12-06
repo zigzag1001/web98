@@ -642,11 +642,10 @@ function sendIconToBin(icon, homeLeft, homeTop) {
 	icon.style.pointerEvents = 'none';
 	icon.classList.remove('bin-hot');
 	icon.classList.add('bin-bound');
-	var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	entry.timer = setTimeout(function () {
 		if (icon.parentNode) icon.remove();
 		entry.timer = 0;
-	}, calm ? 0 : 240);
+	}, 240);
 
 	var bin = document.querySelector('.icon[data-bin="recycle"]');
 	if (bin) {
@@ -771,7 +770,6 @@ function recycleBinWindow() {
 		var myGen = gen;
 		var rows = Array.prototype.slice.call(win.querySelectorAll('.prow'));
 		var BIN_EXITS = ['bounceOut', 'bounceOutLeft', 'bounceOutRight'];
-		var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		var left = rows.length;
 
 		BIN.length = 0;
@@ -784,7 +782,7 @@ function recycleBinWindow() {
 		rows.forEach(function (tr, i) {
 			// uneven, overlapping delays — an even stagger reads as a progress
 			// bar, this reads as things being thrown away
-			var wait = calm ? 0 : i * 70 + Math.random() * 260;
+			var wait = i * 70 + Math.random() * 260;
 			setTimeout(function () {
 				if (gen !== myGen) return;
 				tr.style.pointerEvents = 'none';
@@ -802,7 +800,7 @@ function recycleBinWindow() {
 							emptying = false;
 							paint();
 						}
-					}, calm ? 0 : 170);
+					}, 170);
 				}
 				// a row inside a minimized window never fires animationend
 				tr.addEventListener('animationend', finish, { once: true });
@@ -1695,11 +1693,10 @@ window.addEventListener('load', function () {
 	}
 
 	// bare URL: the intro. Every project window lands one beat after the last,
-	// then About drops on top of them. Skipped for reduced-motion users and
-	// narrow screens, where a wall of 600px windows is not fun, just broken.
-	var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	// then About drops on top of them. Skipped on narrow screens, where a wall
+	// of 600px windows is not fun, just broken.
 	var wait = 250;
-	if (!calm && window.innerWidth > 860) {
+	if (window.innerWidth > 860) {
 		wait = projectBurst() + 200;
 	}
 	setTimeout(startAbout, wait);

@@ -185,15 +185,6 @@ button,
 	margin-right: 5px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.icon.bin-bound {
-		transition: none;
-	}
-	.icon.bin-gulp img {
-		animation: none;
-	}
-}
-
 /* ---------- generic window content ---------- */
 
 /* The base stylesheet gives .window-body height:100% of the window, which
@@ -1170,16 +1161,6 @@ table.filelist td {
 .props-actions {
 	justify-content: flex-end;
 	margin-top: 8px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.desktop.refreshing {
-		animation: none;
-	}
-
-	.desktop.arranging .icon {
-		transition: none;
-	}
 }
 
 /* ---------- narrow screens ---------- */
