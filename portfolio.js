@@ -581,6 +581,41 @@ function recycleBinWindow() {
 	return win;
 }
 
+/* ---------------- intro: project bombardment ----------------
+   Every project window drops onto the desktop a beat after the last, in a
+   random order, so the page introduces itself with the work instead of a
+   menu. About lands on top at the end of the run. */
+function projectBurst(step) {
+	step = step || 180;
+	var order = PROJECTS.slice();
+	for (var i = order.length - 1; i > 0; i--) {
+		var j = Math.floor(Math.random() * (i + 1));
+		var swap = order[i]; order[i] = order[j]; order[j] = swap;
+	}
+	order.forEach(function (p, i) {
+		setTimeout(function () {
+			// already open (replayed from the start menu) — leave it alone
+			if (document.querySelector('.window[data-tag="project:' + p.key + '"]')) return;
+			var win = projectWindow(p);
+			win.dataset.tag = 'project:' + p.key;
+			addWindow(win, 0, 0);
+		}, i * step);
+	});
+	return order.length * step;
+}
+
+// start-menu entry: clear the old burst, then run it again
+function startProjectBurst() {
+	track('easter-egg', { egg: 'project-burst' });
+	var closable = [];
+	PROJECTS.forEach(function (p) {
+		var w = document.querySelector('.window[data-tag="project:' + p.key + '"]');
+		if (w) closable.push(w);
+	});
+	closable.forEach(function (w) { removeWindow(w, 400); });
+	setTimeout(function () { projectBurst(); }, closable.length ? 460 : 0);
+}
+
 /* ---------------- launchers ---------------- */
 
 function startAbout() { setHash('about'); openTagged('about', aboutWindow); }
@@ -678,11 +713,23 @@ window.addEventListener('load', function () {
 	// ?blank keeps the desktop empty (handy for screenshots / embedding)
 	if (query.has('blank')) return;
 
-	// a link like #projects or #project/llm opens straight to that view;
-	// no hash means the About window, slightly delayed so the animation shows
-	setTimeout(function () {
-		if (!openRoute(currentRoute())) {
+	// a link like #projects or #project/llm opens straight to that view,
+	// with no intro in the way
+	var route = currentRoute();
+	if (route) {
+		if (!openRoute(route)) {
 			startAbout();
 		}
-	}, 250);
+		return;
+	}
+
+	// bare URL: the intro. Every project window lands one beat after the last,
+	// then About drops on top of them. Skipped for reduced-motion users and
+	// narrow screens, where a wall of 600px windows is not fun, just broken.
+	var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var wait = 250;
+	if (!calm && window.innerWidth > 860) {
+		wait = projectBurst() + 200;
+	}
+	setTimeout(startAbout, wait);
 });

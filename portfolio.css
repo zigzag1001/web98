@@ -96,7 +96,7 @@ ul.tree-view,
 
 
 /* ---------- start menu ---------- */
-/* the upstream menu is sized for five entries; this one has eight, so the
+/* the upstream menu is sized for five entries; this one has nine, so the
    panel and its rotated title bar are scaled together, nothing else changes */
 .startmenu {
 	height: 330px;
@@ -110,10 +110,10 @@ ul.tree-view,
 	bottom: -13px;
 }
 
-/* the upstream items are spaced for five entries; with eight they need to be
+/* the upstream items are spaced for five entries; with nine they need to be
    a little tighter or the panel turns into a wall */
 .startmenuitem p {
-	margin: 4px 0;
+	margin: 2px 0;
 	line-height: 1.2;
 }
 
