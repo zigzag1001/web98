@@ -307,9 +307,21 @@ fieldset ul {
 .list {
 	height: 188px;
 	overflow: auto;
+	/* bounceOutLeft/Right fling a row up to 3000px sideways, which would widen
+	   this scroll box and flash a horizontal bar for the length of the exit */
+	overflow-x: hidden;
 	background: #fff;
 	padding: 2px;
 	margin: 6px 0 8px;
+}
+
+/* emptying the recycle bin: the row keeps its layout box until it is removed,
+   so collapse the cell first or the rows below snap up mid-flight */
+table.filelist tr.bin-collapse td {
+	padding-top: 0;
+	padding-bottom: 0;
+	line-height: 0;
+	transition: padding .17s ease, line-height .17s ease;
 }
 
 table.filelist {

@@ -553,7 +553,7 @@ function recycleBinWindow() {
 		'<p id="bin-note" class="fine">Select an item.</p>' +
 		'<div class="row-buttons"><button id="bin-restore">Restore</button><button id="bin-empty">Empty Bin</button></div>';
 
-	var win = createWindow({ title: '🗑 Recycle Bin', width: 460, height: 300, body: wbody(html, 'pad') });
+	var win = createWindow({ title: '🗑 Recycle Bin', width: 460, height: 302, body: wbody(html, 'pad') });
 	track('easter-egg', { egg: 'recycle-bin' });
 
 	var sel = 0;
@@ -561,20 +561,64 @@ function recycleBinWindow() {
 		win.querySelectorAll('.prow').forEach(function (tr, i) { tr.classList.toggle('sel', i === sel); });
 		win.querySelector('#bin-note').textContent = DELETED[sel].note;
 	}
+	var emptying = false;
 	win.querySelectorAll('.prow').forEach(function (tr) {
-		tr.addEventListener('click', function () { sel = +tr.dataset.i; paint(); });
+		tr.addEventListener('click', function () {
+			if (emptying) return;
+			sel = +tr.dataset.i;
+			paint();
+		});
 	});
 	win.querySelector('#bin-restore').onclick = function () {
+		if (emptying) return;
 		track('easter-egg-run', { egg: 'recycle-bin-restore', item: DELETED[sel].name });
-		// openProject('poggers');
         // select random project
         openProject(PROJECTS[Math.floor(Math.random() * PROJECTS.length)].key);
 	};
 	win.querySelector('#bin-empty').onclick = function () {
+		if (emptying) return;
+		emptying = true;
 		track('easter-egg-run', { egg: 'recycle-bin-empty' });
-		win.querySelector('#bin-note').textContent = 'The bin is empty. It feels lighter in here.';
-		win.querySelectorAll('.prow').forEach(function (tr, i) {
-			setTimeout(function () { tr.style.opacity = 0; }, i * 120);
+
+		var note = win.querySelector('#bin-note');
+		var emptyBtn = win.querySelector('#bin-empty');
+		var restoreBtn = win.querySelector('#bin-restore');
+		var rows = Array.prototype.slice.call(win.querySelectorAll('.prow'));
+		// three exits, one per row at random, so no two emptyings look alike
+		var BIN_EXITS = ['bounceOut', 'bounceOutLeft', 'bounceOutRight'];
+		var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var left = rows.length;
+
+		emptyBtn.disabled = true;
+		restoreBtn.disabled = true;
+		note.textContent = 'Deleting...';
+
+		rows.forEach(function (tr, i) {
+			// uneven, overlapping delays — an even stagger reads as a progress
+			// bar, this reads as things being thrown away
+			var wait = calm ? 0 : i * 70 + Math.random() * 260;
+			setTimeout(function () {
+				tr.style.pointerEvents = 'none';
+				tr.classList.add('animate__animated', 'animate__' +
+					BIN_EXITS[Math.floor(Math.random() * BIN_EXITS.length)]);
+
+				var gone = false;
+				function finish() {
+					if (gone) return;
+					gone = true;
+					tr.classList.add('bin-collapse');
+					setTimeout(function () {
+						tr.remove();
+						if (--left === 0) {
+							note.textContent = 'The bin is empty. It feels lighter in here.';
+							restoreBtn.disabled = false;
+						}
+					}, 170);
+				}
+				// a row inside a minimized window never fires animationend
+				tr.addEventListener('animationend', finish, { once: true });
+				setTimeout(finish, 1200);
+			}, wait);
 		});
 	};
 	paint();
