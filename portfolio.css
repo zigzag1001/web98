@@ -48,10 +48,10 @@
 
 
 /* ---------- start menu ---------- */
-/* the upstream menu is sized for five entries; this one has eight, so the
+/* the upstream menu is sized for five entries; this one has nine, so the
    panel and its rotated title bar are scaled together, nothing else changes */
 .startmenu {
-	height: 330px;
+	height: 356px;
 	overflow: hidden; /* the rotated banner is a bounding box bigger than itself */
 }
 

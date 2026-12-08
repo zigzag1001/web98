@@ -650,6 +650,9 @@ function setHash(route) {
 function openRoute(route) {
 	if (!route) return false;
 
+	// games live in games.js; it claims #games, #game/<id>, #highscores/<id>
+	if (window.GAMES && window.GAMES.route(route)) return true;
+
 	if (route.indexOf('project/') === 0) {
 		var key = route.slice('project/'.length);
 		var exists = PROJECTS.some(function (p) { return p.key === key; });

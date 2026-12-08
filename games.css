@@ -1,0 +1,305 @@
+/* =========================================================
+   Games — desktop-native arcade
+   Layered on top of style.css, 98.css and portfolio.css.
+   Reuses the palette: #008080 desktop, #c0c0c0 panel,
+   #000080 selection, bevels #fff/#dfdfdf/#404040/#868a8e.
+   ========================================================= */
+
+/* ---------- HUD ---------- */
+
+.game-hud {
+	position: fixed;
+	top: 6px;
+	left: 50%;
+	transform: translateX(-50%);
+	pointer-events: none;            /* let clicks fall through to pop-ups */
+	user-select: none;
+	font-family: "Pixelated MS Sans Serif", Arial;
+	font-size: 12px;
+	z-index: 99990;
+}
+
+.game-hud-inner {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 4px 10px;
+	background: #c0c0c0;
+	white-space: nowrap;
+	border-top: 1px solid #ffffff;
+	border-left: 1px solid #ffffff;
+	border-right: 1px solid #404040;
+	border-bottom: 1px solid #404040;
+	box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #868a8e;
+}
+
+.game-hud button,
+.game-hud-inner button {
+	pointer-events: auto;
+}
+
+.hud-score b,
+.hud-combo b {
+	font-weight: bold;
+	font-size: 13px;
+	margin-left: 3px;
+	color: #000080;
+}
+
+.hud-lives b {
+	color: #800000;
+	letter-spacing: 1px;
+	font-size: 14px;
+}
+
+.hud-clock {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.hud-timebar {
+	display: inline-block;
+	width: 90px;
+	height: 10px;
+	background: #ffffff;
+	border: 1px solid;
+	border-color: #868a8e #fff #fff #868a8e;
+	position: relative;
+	overflow: hidden;
+	vertical-align: middle;
+}
+
+.hud-timefill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+	width: 100%;
+	background: #000080;
+	display: block;
+}
+
+.hud-timefill.is-low {
+	background: #800000;
+}
+
+.hud-btn {
+	font-size: 11px;
+	padding: 1px 8px;
+	pointer-events: auto;
+}
+
+/* ---------- game pop-up windows ---------- */
+
+.game-popup {
+	position: absolute !important;
+	margin: 0 !important;
+	cursor: default;
+	font-size: 11px;
+	box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.game-popup .title-bar {
+	cursor: default;
+}
+
+.game-popup .window-body {
+	height: auto !important;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	padding: 8px 9px;
+	min-height: 30px;
+}
+
+.game-popup-content {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+.game-popup .window-body img {
+	width: 32px;
+	height: 32px;
+	flex: none;
+	image-rendering: pixelated;
+}
+
+.game-popup .window-body p {
+	margin: 0;
+	line-height: 1.35;
+	font-size: 11.5px;
+}
+
+/* the action button replaces the tiny title-bar X */
+.game-popup-action {
+	align-self: flex-end;
+	min-width: 74px;
+	font-size: 11px;
+	padding: 2px 10px;
+	margin-top: 1px;
+}
+
+.game-popup-action:focus {
+	outline: 1px dotted #000;
+}
+
+/* variants only change mechanics hooks; the discrimination skill is
+   reading the title, so no red/yellow colour coding here */
+.game-popup--document .title-bar {
+	background: #808080;
+}
+
+.game-popup.is-closing {
+	opacity: 0;
+	transition: opacity 0.12s linear;
+}
+
+body.game-paused .game-popup {
+	filter: grayscale(0.3);
+}
+
+/* ---------- launcher ---------- */
+
+.game-card {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 4px;
+	border-bottom: 1px solid #a8a8a8;
+}
+
+.game-card:last-child {
+	border-bottom: none;
+}
+
+.game-card-icon {
+	width: 48px;
+	height: 48px;
+	flex: none;
+	image-rendering: pixelated;
+}
+
+.game-card-info {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.game-card-info h2 {
+	font-size: 14px;
+	margin: 0 0 2px;
+}
+
+.game-card-info p {
+	margin: 0 0 3px;
+	font-size: 12px;
+	line-height: 1.35;
+}
+
+.game-card-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	flex: none;
+}
+
+.game-card-actions button {
+	min-width: 76px;
+}
+
+/* ---------- results ---------- */
+
+.game-over {
+	text-align: center;
+	margin: 2px 0 10px;
+}
+
+.game-over h1 {
+	font-size: 30px;
+	margin: 0;
+	color: #000080;
+	letter-spacing: 0.02em;
+}
+
+.game-over p {
+	margin: 2px 0 0;
+}
+
+.game-stats {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 3px 14px;
+	margin: 6px 0 10px;
+	padding: 8px 10px;
+	background: #ffffff;
+	border: 1px solid;
+	border-color: #868a8e #fff #fff #868a8e;
+}
+
+.gs-label {
+	color: #444;
+}
+
+.gs-value {
+	font-weight: bold;
+	text-align: right;
+}
+
+/* ---------- high scores ---------- */
+
+.hs-notice {
+	min-height: 14px;
+	margin: 8px 0 10px;
+}
+
+.hs-empty {
+	font-style: italic;
+	color: #555;
+	padding: 10px 6px !important;
+}
+
+/* ---------- name dialog ---------- */
+
+.name-dialog {
+	margin: 8px 0 12px;
+}
+
+.name-dialog input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 3px 5px;
+	font-size: 13px;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 560px) {
+	.game-hud {
+		font-size: 10.5px;
+	}
+
+	.game-hud-inner {
+		gap: 8px;
+		padding: 3px 6px;
+	}
+
+	.hud-score,
+	.hud-combo {
+		display: none;
+	}
+
+	.hud-timebar {
+		width: 60px;
+	}
+
+	.game-card {
+		gap: 8px;
+	}
+
+	.game-card-icon {
+		width: 36px;
+		height: 36px;
+	}
+}

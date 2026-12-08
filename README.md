@@ -33,6 +33,52 @@ straight to that view (`#about` is the default).
 | `#projects` | Project list |
 | `#project/llm` · `#project/poggers` · `#project/pixelsort` · `#project/web98` · `#project/pixelwind` · `#project/vps` | one project detail |
 | `#experience` · `#resume` · `#skills` · `#contact` | those windows |
+| `#games` | Games launcher |
+| `#game/popup-blitz` | Games launcher, Pop-Up Blitz highlighted |
+| `#highscores/popup-blitz` | High scores for a game |
+
+## Games
+
+Desktop-native arcade toys. Every pop-up is a real window, and the desktop itself is the board.
+
+**Pop-Up Blitz** — error and warning pop-ups spawn and drift; close them with their title-bar
+X before they expire. "Document" pop-ups must be left alone. 60 seconds, 3 lives, combo
+multiplier, and a difficulty ramp. Open it from the **🎮 Games** desktop icon, the Start menu,
+or `#games`.
+
+Scores are kept per game. With no backend configured the site saves your personal best and a
+local top-10 (localStorage). On your first submitted score you are asked for a display name.
+
+### Adding a game
+
+`games.js` exposes `GAMES.registry` and a `registerGame(def)` contract. A definition provides
+`id`, `name`, `icon`, `tagline`, `skills`, `duration`, `lives`, and the hooks `init`, `update`,
+`onPopupClosed`, `onPopupExpired`, `summary`, `teardown`. The shared shell owns the HUD, the
+rAF clock, pause/visibility, teardown, and score submission; a second game only supplies its
+per-entity builder. The launcher, routes (`#game/<id>`, `#highscores/<id>`) and leaderboard
+keys are all generic.
+
+### Leaderboard contract
+
+Set `GAMES_API_BASE` at the top of `games.js` (e.g. `https://z.001201.xyz/api`); leave it empty
+for local-only. The client speaks:
+
+```
+GET  {BASE}/games/{id}/scores?limit=10
+200  {"game":"popup-blitz","entries":[{name,score,combo,accuracy,duration,createdAt}]}
+
+POST {BASE}/games/{id}/scores   {"name","score","combo","accuracy","duration","client"}
+201  {"ok":true,"rank":3,"entry":{...}}
+400  {"ok":false,"error":"invalid_payload"}      429 {"ok":false,"error":"rate_limited"}
+```
+
+CORS must allow `https://z.001201.xyz` (and `http://localhost:8000` in dev) for
+`GET, POST, OPTIONS` with `Content-Type`, no credentials. **The server must validate and
+rate-limit**: client scores are forgeable, so this is a vanity board, not a competition.
+
+localStorage keys: `web98.games.name`, `web98.games.namePrompted`,
+`web98.games.pb.<id>`, `web98.games.top.<id>`. "Clear my local scores" in the High Scores
+window removes the last two.
 
 ## Analytics
 
@@ -46,6 +92,8 @@ Events, all with properties:
 | `outbound` | `url`, `from` (`about`, `contact`, `project:<key>`, `start-menu`) |
 | `easter-egg` | `egg` (`random-windows`, `custom-window`, `recycle-bin`) |
 | `easter-egg-run` | `egg`, plus counts or item names |
+| `game-open` · `game-start` · `game-end` | `game`, plus score/combo/accuracy/duration/reason |
+| `game-score-submit` · `game-name-prompt` · `game-highscores-open` | `game`, `mode` |
 
 ## Credits
 
