@@ -15,10 +15,16 @@ A personal portfolio built on top of [web98](https://github.com/zigzag1001/web98
 | Résumé | Paper window | the resume as a document |
 | Contact | Contact card | GitHub, LinkedIn, website, QR code |
 | GitHub | github.com/zigzag1001 | — |
-| Recycle Bin | Bin window | deleted projects, with an Empty Bin button |
+| Recycle Bin | Bin window | deleted projects plus any desktop icon you drag onto it; Restore and Empty Bin |
 
 The Start menu keeps the upstream layout — New Window, Random Windows, Close All, then the
 portfolio entries — with the original rotated "Windows98" banner.
+
+Right-click the desktop for **Arrange Icons**, **Refresh**, **New Folder** and **Display
+Properties**; right-click any icon for **Open**, **Send to Recycle Bin** and **Properties**.
+The tray speaker opens a volume/mute control for the small synthesized system sounds, and the
+calendar or the clock opens a live **Date/Time** window. Display Properties wallpapers are saved
+per browser with `localStorage`.
 
 The Start menu mirrors these, and every open window gets a taskbar button.
 
@@ -94,6 +100,7 @@ Events, all with properties:
 | `easter-egg-run` | `egg`, plus counts or item names |
 | `game-open` · `game-start` · `game-end` | `game`, plus score/combo/accuracy/duration/reason |
 | `game-score-submit` · `game-name-prompt` · `game-highscores-open` | `game`, `mode` |
+| `desktop-action` | `action` (`arrange-icons`, `line-up-icons`, `refresh`, `new-folder`) |
 
 ## Credits
 
