@@ -106,7 +106,7 @@ ul.tree-view,
 /* the rotated bar is width x 1.5 long; keep it just under the panel height so
    the banner cannot poke out above the menu */
 .win98name {
-	width: 220px;
+	width: 237px;
 	bottom: -13px;
 }
 
