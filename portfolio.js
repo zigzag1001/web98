@@ -136,7 +136,7 @@ const PROJECTS = [
 		source: null,
 		live: 'https://bench-and-bolt.001201.xyz/',
 		w: 600,
-		h: 700
+		h: 599
 	}
 ];
 
