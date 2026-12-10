@@ -10,7 +10,7 @@ A personal portfolio built on top of [web98](https://github.com/zigzag1001/web98
 | --- | --- | --- |
 | My Computer | `skills.txt` | the stack, grouped, in a notepad window |
 | About Me | About window | who I am, what I do, what I am looking for |
-| Projects | Project list | six projects; double-click a row for screenshots and detail |
+| Projects | Project list | seven projects; double-click a row for screenshots and detail |
 | Experience | Timeline | Nokia co-op, self-hosted infrastructure, open source, education |
 | Résumé | Paper window | the resume as a document |
 | Contact | Contact card | GitHub, LinkedIn, website, QR code |
@@ -37,7 +37,7 @@ straight to that view (`#about` is the default).
 | --- | --- |
 | `#about` | About Me (default) |
 | `#projects` | Project list |
-| `#project/llm` · `#project/poggers` · `#project/pixelsort` · `#project/web98` · `#project/pixelwind` · `#project/vps` | one project detail |
+| `#project/llm` · `#project/poggers` · `#project/pixelsort` · `#project/web98` · `#project/pixelwind` · `#project/vps` · `#project/benchbolt` | one project detail |
 | `#experience` · `#resume` · `#skills` · `#contact` | those windows |
 | `#games` | Games launcher |
 | `#game/popup-blitz` | Games launcher, Pop-Up Blitz highlighted |

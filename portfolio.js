@@ -120,6 +120,23 @@ const PROJECTS = [
 		live: null,
 		w: 560,
 		h: 571
+	},
+	{
+		key: 'benchbolt',
+		emoji: '🔧',
+		name: 'Bench & Bolt',
+		icon: 'notepad_file_gear-0.png',
+		tagline: 'Repair-shop intake and handoff, running on Flask and SQLite.',
+		stack: ['Flask', 'SQLite', 'Jinja', 'CSS'],
+		year: '2026',
+		image: 'img/projects/bench-and-bolt.jpg',
+		caption: 'Staff intake form and the repair queue',
+		blurb: 'Staff log a repair inquiry, get an ID, and move it through Pending review, Accepted and Completed, or decline it. Every decision carries the next step for the handoff, and the queue, detail view and progress track all read the same stored record.',
+		hard: 'Keeping the status machine honest: one conditional UPDATE so a form left open in another tab cannot overwrite a decision, a pending inquiry rejected if someone tries to complete it before accepting it, and a design pass that ports the workshop styling onto the server-rendered pages without losing the focus states or the form tokens.',
+		source: null,
+		live: 'https://bench-and-bolt.001201.xyz/',
+		w: 600,
+		h: 700
 	}
 ];
 
@@ -243,7 +260,7 @@ function projectsWindow() {
 	}).join('');
 
 	var html = '' +
-		'<p class="lede">Six interesting projects ive built.</p>' +
+		'<p class="lede">Seven interesting projects ive built.</p>' +
 		'<div class="sunken-panel list"><table class="filelist">' +
 		'  <thead><tr><th>Name</th><th>Tech</th><th>Year</th></tr></thead>' +
 		'  <tbody>' + rows + '</tbody>' +
