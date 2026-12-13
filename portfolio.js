@@ -153,7 +153,7 @@ const PROJECTS = [
 		source: 'https://github.com/zigzag1001/peaceful-world-2',
 		live: 'https://zigzag1001.github.io/peaceful-world-2/game',
 		w: 600,
-		h: 620
+		h: 626
 	}
 ];
 
