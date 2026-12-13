@@ -343,7 +343,7 @@ fieldset ul {
 
 /* ---------- projects list ---------- */
 .list {
-	height: 188px;
+	height: 208px;   /* eight project rows fit without scrolling */
 	overflow: auto;
 	/* bounceOutLeft/Right fling a row up to 3000px sideways, which would widen
 	   this scroll box and flash a horizontal bar for the length of the exit */

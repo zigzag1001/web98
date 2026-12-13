@@ -137,6 +137,23 @@ const PROJECTS = [
 		live: 'https://bench-and-bolt.001201.xyz/',
 		w: 600,
 		h: 599
+	},
+	{
+		key: 'peacefulworld',
+		emoji: '🌾',
+		name: 'Peaceful World',
+		icon: 'media_player_stream_sun4.png',
+		tagline: 'A slow walk through a wheat field at sunset.',
+		stack: ['three.js', 'WebGL', 'GLSL', 'Web Audio'],
+		year: '2026',
+		image: 'img/projects/peaceful-world.jpg',
+		caption: 'The footpath at golden hour',
+		blurb: 'A painterly first-person walk: neck-high wheat that streams in around you and parts as you move through it, wind in travelling gusts, fireflies after dusk, birds crossing far off, and crickets. Every field, tree, house and sound is generated in the browser, with no build step to run it.',
+		hard: 'Holding 250 thousand wheat clumps at frame rate: chunked instancing with three levels of detail, chunks that grow out of the ground and cross-dissolve instead of popping in, and a streaming queue that only ever builds a chunk once. Then a painterly Kuwahara pass that had to stay cheap enough to keep the 3D work honest.',
+		source: 'https://github.com/zigzag1001/peaceful-world-2',
+		live: null,
+		w: 600,
+		h: 620
 	}
 ];
 
@@ -260,7 +277,7 @@ function projectsWindow() {
 	}).join('');
 
 	var html = '' +
-		'<p class="lede">Seven interesting projects ive built.</p>' +
+		'<p class="lede">Eight interesting projects ive built.</p>' +
 		'<div class="sunken-panel list"><table class="filelist">' +
 		'  <thead><tr><th>Name</th><th>Tech</th><th>Year</th></tr></thead>' +
 		'  <tbody>' + rows + '</tbody>' +
@@ -270,7 +287,7 @@ function projectsWindow() {
 		'  <span class="fine">.. double-click a row</span>' +
 		'</div>';
 
-	var win = createWindow({ title: '📁 Projects', width: 620, height: 300, body: wbody(html, 'pad') });
+	var win = createWindow({ title: '📁 Projects', width: 620, height: 332, body: wbody(html, 'pad') });
 
 	var selected = PROJECTS[0].key;
 	function selectRow(key) {
