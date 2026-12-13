@@ -151,11 +151,17 @@ const PROJECTS = [
 		blurb: 'A painterly first-person walk: neck-high wheat that streams in around you and parts as you move through it, wind in travelling gusts, fireflies after dusk, birds crossing far off, and crickets. Every field, tree, house and sound is generated in the browser, with no build step to run it.',
 		hard: 'Holding 250 thousand wheat clumps at frame rate: chunked instancing with three levels of detail, chunks that grow out of the ground and cross-dissolve instead of popping in, and a streaming queue that only ever builds a chunk once. Then a painterly Kuwahara pass that had to stay cheap enough to keep the 3D work honest.',
 		source: 'https://github.com/zigzag1001/peaceful-world-2',
-		live: null,
+		live: 'https://zigzag1001.github.io/peaceful-world-2/game',
 		w: 600,
 		h: 620
 	}
 ];
+
+// the list lede spells the count out; derive it so an added project cannot
+// leave the text claiming the old number
+var COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven',
+	'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+function projectCountWord(n) { return COUNT_WORDS[n] || String(n); }
 
 const OPEN_SOURCE = [
 	{
@@ -277,7 +283,7 @@ function projectsWindow() {
 	}).join('');
 
 	var html = '' +
-		'<p class="lede">Eight interesting projects ive built.</p>' +
+		'<p class="lede">' + projectCountWord(PROJECTS.length) + ' interesting projects ive built.</p>' +
 		'<div class="sunken-panel list"><table class="filelist">' +
 		'  <thead><tr><th>Name</th><th>Tech</th><th>Year</th></tr></thead>' +
 		'  <tbody>' + rows + '</tbody>' +
